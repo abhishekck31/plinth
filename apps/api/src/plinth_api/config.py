@@ -19,7 +19,7 @@ class Settings(BaseSettings):
     public_url: str = "http://localhost:8080"
     cors_origins: list[str] = Field(default_factory=list)
 
-    # storage: "s3" for S3 / R2 / MinIO, "local" for a directory (dev and tests)
+    # storage: "local" for a directory (a Docker volume in compose), "s3" for any S3-compatible bucket
     storage: Literal["s3", "local"] = "s3"
     storage_dir: str = "./data/storage"
     s3_endpoint: str | None = None

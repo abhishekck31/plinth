@@ -1,4 +1,4 @@
-"""Object storage behind one small interface: S3-compatible (S3, R2, MinIO) or a local directory."""
+"""Object storage behind one small interface: a local directory or any S3-compatible bucket (S3, R2)."""
 
 from __future__ import annotations
 

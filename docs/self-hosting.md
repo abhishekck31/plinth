@@ -1,7 +1,8 @@
 # Self-hosting
 
-Plinth runs as six containers: `web` (nginx serving the app and proxying `/api`), `api`, `worker`
-(runs the builder), `db` (Postgres 16), `redis` and `minio` (S3-compatible storage). One machine
+Plinth runs as five containers: `web` (nginx serving the app and proxying `/api`), `api`, `worker`
+(runs the builder), `db` (Postgres 16) and `redis`. Models and uploads live on the `files` volume,
+or in an R2 or S3 bucket. One machine
 with 2 CPUs and 4 GB of memory is plenty for a studio; a build takes about a second of CPU and
 under 1 GB of memory.
 
@@ -9,9 +10,9 @@ under 1 GB of memory.
 
 ```bash
 cp .env.example .env
-# set PLINTH_SECRET_KEY (openssl rand -hex 32), POSTGRES_PASSWORD and MINIO_ROOT_PASSWORD
+# set PLINTH_SECRET_KEY (openssl rand -hex 32) and POSTGRES_PASSWORD
 docker compose up -d --build
-docker compose ps          # migrate and minio-init exit 0; the rest are running
+docker compose ps          # migrate exits 0; the rest are running
 open http://localhost:8080
 ```
 
@@ -28,18 +29,18 @@ PLINTH_COOKIE_SECURE=true
 
 Share pages (`/s/...`) are public by design and are marked `noindex`. Everything else needs a sign-in.
 
-## Use R2 or S3 instead of MinIO
+## Use R2 or S3 for storage
 
-Set `PLINTH_S3_ENDPOINT`, `PLINTH_S3_REGION`, `PLINTH_S3_BUCKET`, `PLINTH_S3_ACCESS_KEY` and
-`PLINTH_S3_SECRET_KEY` in `.env`, remove them from the `x-app` environment block in
-`docker-compose.yml`, and delete the `minio` and `minio-init` services. The bucket can stay private:
+Set `PLINTH_STORAGE=s3` with `PLINTH_S3_ENDPOINT`, `PLINTH_S3_REGION`, `PLINTH_S3_BUCKET`,
+`PLINTH_S3_ACCESS_KEY` and `PLINTH_S3_SECRET_KEY` in `.env`. Any S3-compatible store works, a
+self-hosted one included. The bucket can stay private:
 models are streamed through the API, or set `PLINTH_ARTIFACT_REDIRECT=true` to redirect to
 short-lived presigned URLs instead.
 
 ## Back up
 
 - Postgres: `docker compose exec db pg_dump -U plinth plinth > plinth.sql`
-- Storage: the `minio` volume (or your bucket). Builds can be re-run from plan versions, so the
+- Storage: the `files` volume (or your bucket). Builds can be re-run from plan versions, so the
   database is the part that matters most.
 
 ## Upgrade

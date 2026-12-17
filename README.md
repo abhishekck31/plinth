@@ -96,7 +96,7 @@ plinth-plan estimate examples/plans/demo-duplex.json --csv > quote.csv
 
 ```bash
 make setup        # Python venv (3.13) + npm install
-make dev-services # Postgres, Redis and MinIO in Docker
+make dev-services # Postgres and Redis in Docker
 make api          # API on :8000 (docs at /api/docs)
 make worker       # build worker
 make web          # web app on :5173, proxying /api to :8000

@@ -14,8 +14,8 @@
                                                  │ Postgres   │◀───────────│  build      │
                                                  └────────────┘  status    │ (Blender    │
                                                  ┌────────────┐            │  as bpy)    │
-                                                 │ S3 / R2 /  │◀───────────┴─────────────┘
-                                                 │ MinIO      │   model.glb + manifest.json
+                                                 │ volume or  │◀───────────┴─────────────┘
+                                                 │ S3 / R2    │   model.glb + manifest.json
                                                  └────────────┘
 ```
 
@@ -117,7 +117,7 @@ plan can sit underneath at a calibrated scale.
   cookie-authenticated write must carry `X-Plinth-CSRF: 1`, which a cross-site page can't add
   without a CORS preflight that the API doesn't grant. Scripts and the Claude skill use
   `Authorization: Bearer plt_...` tokens, stored hashed.
-- **Storage**: S3-compatible (R2, S3, MinIO) or a local directory.
+- **Storage**: a local directory (a Docker volume by default) or any S3-compatible bucket (R2, S3).
 - **Import**: `POST /api/plans/import` takes a DXF or PDF upload (checked by its first bytes, 25 MB
   limit) and returns a draft plan and its validation report.
 - **Estimates**: `POST /api/plans/estimate` prices any plan; `GET /api/projects/{id}/estimate`

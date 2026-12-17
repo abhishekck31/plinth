@@ -2,8 +2,7 @@
 PY ?= python3.13
 VENV := .venv
 BIN := $(VENV)/bin
-DEV_ENV := PLINTH_ENV=dev PLINTH_STORAGE=s3 PLINTH_S3_ENDPOINT=http://localhost:9000 PLINTH_S3_REGION=us-east-1 \
-	PLINTH_S3_ACCESS_KEY=plinth PLINTH_S3_SECRET_KEY=plinth-minio-secret \
+DEV_ENV := PLINTH_ENV=dev PLINTH_STORAGE=local PLINTH_STORAGE_DIR=$(abspath data/storage) \
 	PLINTH_BUILDER_CMD="$(abspath $(BIN))/python -m plinth_builder"
 
 .PHONY: setup dev-services api worker web check lint typecheck test test-web walk-test schema up down clean

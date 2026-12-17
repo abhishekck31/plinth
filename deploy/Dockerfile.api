@@ -9,7 +9,8 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends libx11-6 libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 \
       libxext6 libsm6 libice6 libgl1 libegl1 libgomp1 \
  && rm -rf /var/lib/apt/lists/* \
- && useradd --create-home --uid 10001 plinth
+ && useradd --create-home --uid 10001 plinth \
+ && mkdir -p /data/storage && chown -R plinth:plinth /data
 
 WORKDIR /app
 COPY packages/planspec /app/packages/planspec

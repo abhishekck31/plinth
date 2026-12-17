@@ -4,12 +4,12 @@ Thanks for helping. Plinth is a monorepo with three Python packages and one web 
 
 ## Set up
 
-You need Python 3.13 (Blender's `bpy` wheel requires it), Node 22, and Docker for Postgres, Redis
-and MinIO.
+You need Python 3.13 (Blender's `bpy` wheel requires it), Node 22, and Docker for Postgres and
+Redis.
 
 ```bash
 make setup         # .venv with every Python package in editable mode, plus npm install
-make dev-services  # Postgres :5432, Redis :6379, MinIO :9000 in Docker
+make dev-services  # Postgres :5432 and Redis :6379 in Docker
 ```
 
 ## Checks
