@@ -1,0 +1,25 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "plinth-builder"
+version = "0.1.0"
+description = "Turns a Plinth plan into a lightweight, interactive glTF model with headless Blender."
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.11"
+dependencies = [
+  "plinth-planspec>=0.1,<0.2",
+  "numpy>=1.26",
+]
+
+[project.optional-dependencies]
+# Blender as a Python module. Pin to the Blender line the builder is tested on.
+blender = ["bpy>=4.2"]
+
+[project.scripts]
+plinth-build = "plinth_builder.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/plinth_builder"]
