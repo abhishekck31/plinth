@@ -1,0 +1,889 @@
+{
+  "schema_version": "1.0",
+  "name": "Demo duplex",
+  "units": "m",
+  "style": {
+    "preset": "warm-modern"
+  },
+  "site": {
+    "ground": true,
+    "ground_finish": "grass",
+    "margin": 4
+  },
+  "levels": [
+    {
+      "id": "GF",
+      "name": "Ground floor",
+      "elevation": 0,
+      "height": 3.0,
+      "slab": 0.15,
+      "walls": [
+        {
+          "id": "g_n",
+          "start": [
+            0,
+            0
+          ],
+          "end": [
+            10,
+            0
+          ],
+          "thickness": 0.23,
+          "kind": "exterior",
+          "openings": [
+            {
+              "id": "g_n_win",
+              "type": "window",
+              "offset": 7.2,
+              "width": 1.6,
+              "sill": 1.05,
+              "head": 2.1
+            }
+          ]
+        },
+        {
+          "id": "g_e",
+          "start": [
+            10,
+            0
+          ],
+          "end": [
+            10,
+            12
+          ],
+          "thickness": 0.23,
+          "kind": "exterior",
+          "openings": [
+            {
+              "id": "g_e_kit",
+              "type": "window",
+              "offset": 1.4,
+              "width": 1.6,
+              "sill": 1.05,
+              "head": 2.1
+            },
+            {
+              "id": "g_e_din",
+              "type": "window",
+              "offset": 5.5,
+              "width": 2.0,
+              "sill": 0.75,
+              "head": 2.1,
+              "panes": 3
+            },
+            {
+              "id": "g_e_gst",
+              "type": "window",
+              "offset": 9.4,
+              "width": 1.5,
+              "sill": 0.9,
+              "head": 2.1
+            }
+          ]
+        },
+        {
+          "id": "g_s",
+          "start": [
+            10,
+            12
+          ],
+          "end": [
+            0,
+            12
+          ],
+          "thickness": 0.23,
+          "kind": "exterior",
+          "openings": [
+            {
+              "id": "g_s_gst",
+              "type": "window",
+              "offset": 1.2,
+              "width": 1.6,
+              "sill": 0.9,
+              "head": 2.1
+            },
+            {
+              "id": "g_main",
+              "type": "door",
+              "offset": 6.9,
+              "width": 1.1,
+              "hinge": "end",
+              "swing": "right",
+              "finish": "teak",
+              "open_angle": 65
+            },
+            {
+              "id": "g_s_liv",
+              "type": "window",
+              "offset": 4.4,
+              "width": 1.8,
+              "sill": 0.6,
+              "head": 2.1,
+              "panes": 3
+            }
+          ]
+        },
+        {
+          "id": "g_w",
+          "start": [
+            0,
+            12
+          ],
+          "end": [
+            0,
+            0
+          ],
+          "thickness": 0.23,
+          "kind": "exterior",
+          "openings": [
+            {
+              "id": "g_w_liv",
+              "type": "window",
+              "offset": 3.0,
+              "width": 2.4,
+              "sill": 0.6,
+              "head": 2.1,
+              "panes": 3
+            },
+            {
+              "id": "g_w_wc",
+              "type": "window",
+              "offset": 10.6,
+              "width": 0.6,
+              "sill": 1.8,
+              "head": 2.1,
+              "panes": 1
+            }
+          ]
+        },
+        {
+          "id": "g_k_w",
+          "start": [
+            6,
+            0
+          ],
+          "end": [
+            6,
+            4.5
+          ],
+          "thickness": 0.115,
+          "kind": "interior",
+          "openings": []
+        },
+        {
+          "id": "g_k_s",
+          "start": [
+            6,
+            4.5
+          ],
+          "end": [
+            10,
+            4.5
+          ],
+          "thickness": 0.115,
+          "kind": "interior",
+          "openings": [
+            {
+              "id": "g_k_open",
+              "type": "opening",
+              "offset": 1.0,
+              "width": 1.6
+            }
+          ]
+        },
+        {
+          "id": "g_d_s",
+          "start": [
+            6,
+            8.5
+          ],
+          "end": [
+            10,
+            8.5
+          ],
+          "thickness": 0.115,
+          "kind": "interior",
+          "openings": [
+            {
+              "id": "g_gst_door",
+              "type": "door",
+              "offset": 2.4,
+              "width": 0.9,
+              "hinge": "end",
+              "swing": "right"
+            }
+          ]
+        },
+        {
+          "id": "g_g_w",
+          "start": [
+            6,
+            8.5
+          ],
+          "end": [
+            6,
+            12
+          ],
+          "thickness": 0.115,
+          "kind": "interior",
+          "openings": []
+        },
+        {
+          "id": "g_wc_s",
+          "start": [
+            0,
+            2.5
+          ],
+          "end": [
+            2.5,
+            2.5
+          ],
+          "thickness": 0.115,
+          "kind": "interior",
+          "openings": [
+            {
+              "id": "g_wc_door",
+              "type": "door",
+              "offset": 1.4,
+              "width": 0.75,
+              "hinge": "end",
+              "swing": "left"
+            }
+          ]
+        },
+        {
+          "id": "g_wc_e",
+          "start": [
+            2.5,
+            0
+          ],
+          "end": [
+            2.5,
+            2.5
+          ],
+          "thickness": 0.115,
+          "kind": "interior",
+          "openings": []
+        }
+      ],
+      "rooms": [
+        {
+          "id": "g_wc",
+          "name": "Toilet",
+          "type": "toilet",
+          "polygon": [
+            [
+              0,
+              0
+            ],
+            [
+              2.5,
+              0
+            ],
+            [
+              2.5,
+              2.5
+            ],
+            [
+              0,
+              2.5
+            ]
+          ]
+        },
+        {
+          "id": "g_hall",
+          "name": "Stair hall",
+          "type": "staircase",
+          "polygon": [
+            [
+              2.5,
+              0
+            ],
+            [
+              6,
+              0
+            ],
+            [
+              6,
+              4.5
+            ],
+            [
+              0,
+              4.5
+            ],
+            [
+              0,
+              2.5
+            ],
+            [
+              2.5,
+              2.5
+            ]
+          ]
+        },
+        {
+          "id": "g_living",
+          "name": "Living",
+          "type": "living",
+          "polygon": [
+            [
+              0,
+              4.5
+            ],
+            [
+              6,
+              4.5
+            ],
+            [
+              6,
+              12
+            ],
+            [
+              0,
+              12
+            ]
+          ]
+        },
+        {
+          "id": "g_kitchen",
+          "name": "Kitchen",
+          "type": "kitchen",
+          "polygon": [
+            [
+              6,
+              0
+            ],
+            [
+              10,
+              0
+            ],
+            [
+              10,
+              4.5
+            ],
+            [
+              6,
+              4.5
+            ]
+          ]
+        },
+        {
+          "id": "g_dining",
+          "name": "Dining",
+          "type": "dining",
+          "polygon": [
+            [
+              6,
+              4.5
+            ],
+            [
+              10,
+              4.5
+            ],
+            [
+              10,
+              8.5
+            ],
+            [
+              6,
+              8.5
+            ]
+          ]
+        },
+        {
+          "id": "g_guest",
+          "name": "Guest bedroom",
+          "type": "bedroom",
+          "polygon": [
+            [
+              6,
+              8.5
+            ],
+            [
+              10,
+              8.5
+            ],
+            [
+              10,
+              12
+            ],
+            [
+              6,
+              12
+            ]
+          ]
+        }
+      ],
+      "stairs": [
+        {
+          "id": "g_stair",
+          "start": [
+            5.25,
+            4.2
+          ],
+          "end": [
+            5.25,
+            0.45
+          ],
+          "width": 1.0,
+          "z_start": 0,
+          "z_end": 3.15,
+          "steps": 18
+        }
+      ]
+    },
+    {
+      "id": "F1",
+      "name": "First floor",
+      "elevation": 3.15,
+      "height": 3.0,
+      "slab": 0.15,
+      "walls": [
+        {
+          "id": "f_n",
+          "start": [
+            0,
+            0
+          ],
+          "end": [
+            10,
+            0
+          ],
+          "thickness": 0.23,
+          "kind": "exterior",
+          "openings": [
+            {
+              "id": "f_n_win",
+              "type": "window",
+              "offset": 7.0,
+              "width": 1.8,
+              "sill": 0.9,
+              "head": 2.1
+            }
+          ]
+        },
+        {
+          "id": "f_e",
+          "start": [
+            10,
+            0
+          ],
+          "end": [
+            10,
+            10.5
+          ],
+          "thickness": 0.23,
+          "kind": "exterior",
+          "openings": [
+            {
+              "id": "f_e_b2",
+              "type": "window",
+              "offset": 6.0,
+              "width": 1.8,
+              "sill": 0.9,
+              "head": 2.1
+            }
+          ]
+        },
+        {
+          "id": "f_s",
+          "start": [
+            10,
+            10.5
+          ],
+          "end": [
+            0,
+            10.5
+          ],
+          "thickness": 0.23,
+          "kind": "exterior",
+          "openings": [
+            {
+              "id": "f_s_b2",
+              "type": "sliding_door",
+              "offset": 1.2,
+              "width": 2.0,
+              "panes": 2
+            },
+            {
+              "id": "f_s_mb",
+              "type": "sliding_door",
+              "offset": 6.4,
+              "width": 2.4,
+              "panes": 3
+            }
+          ]
+        },
+        {
+          "id": "f_w",
+          "start": [
+            0,
+            10.5
+          ],
+          "end": [
+            0,
+            0
+          ],
+          "thickness": 0.23,
+          "kind": "exterior",
+          "openings": [
+            {
+              "id": "f_w_mb",
+              "type": "window",
+              "offset": 2.0,
+              "width": 1.8,
+              "sill": 0.9,
+              "head": 2.1
+            },
+            {
+              "id": "f_w_bath",
+              "type": "window",
+              "offset": 8.9,
+              "width": 0.6,
+              "sill": 1.6,
+              "head": 2.1,
+              "panes": 1
+            }
+          ]
+        },
+        {
+          "id": "f_bal_s",
+          "start": [
+            0,
+            12
+          ],
+          "end": [
+            10,
+            12
+          ],
+          "thickness": 0.23,
+          "kind": "parapet",
+          "openings": []
+        },
+        {
+          "id": "f_bal_w",
+          "start": [
+            0,
+            10.5
+          ],
+          "end": [
+            0,
+            12
+          ],
+          "thickness": 0.23,
+          "kind": "parapet",
+          "openings": []
+        },
+        {
+          "id": "f_bal_e",
+          "start": [
+            10,
+            10.5
+          ],
+          "end": [
+            10,
+            12
+          ],
+          "thickness": 0.23,
+          "kind": "parapet",
+          "openings": []
+        },
+        {
+          "id": "f_mid",
+          "start": [
+            0,
+            4.5
+          ],
+          "end": [
+            10,
+            4.5
+          ],
+          "thickness": 0.115,
+          "kind": "interior",
+          "openings": [
+            {
+              "id": "f_mb_door",
+              "type": "door",
+              "offset": 4.4,
+              "width": 0.9,
+              "hinge": "end",
+              "swing": "right"
+            },
+            {
+              "id": "f_b2_door",
+              "type": "door",
+              "offset": 6.5,
+              "width": 0.9,
+              "hinge": "start",
+              "swing": "right"
+            }
+          ]
+        },
+        {
+          "id": "f_lounge_w",
+          "start": [
+            6,
+            0
+          ],
+          "end": [
+            6,
+            4.5
+          ],
+          "thickness": 0.115,
+          "kind": "interior",
+          "openings": [
+            {
+              "id": "f_lounge_open",
+              "type": "opening",
+              "offset": 0.3,
+              "width": 1.4
+            }
+          ]
+        },
+        {
+          "id": "f_beds",
+          "start": [
+            6,
+            4.5
+          ],
+          "end": [
+            6,
+            10.5
+          ],
+          "thickness": 0.115,
+          "kind": "interior",
+          "openings": []
+        },
+        {
+          "id": "f_bath_s",
+          "start": [
+            0,
+            2.5
+          ],
+          "end": [
+            2.5,
+            2.5
+          ],
+          "thickness": 0.115,
+          "kind": "interior",
+          "openings": [
+            {
+              "id": "f_bath_door",
+              "type": "door",
+              "offset": 1.4,
+              "width": 0.75,
+              "hinge": "end",
+              "swing": "left"
+            }
+          ]
+        },
+        {
+          "id": "f_bath_e",
+          "start": [
+            2.5,
+            0
+          ],
+          "end": [
+            2.5,
+            2.5
+          ],
+          "thickness": 0.115,
+          "kind": "interior",
+          "openings": []
+        },
+        {
+          "id": "f_rail",
+          "start": [
+            4.75,
+            0.45
+          ],
+          "end": [
+            4.75,
+            4.0
+          ],
+          "thickness": 0.08,
+          "kind": "parapet",
+          "openings": [],
+          "height": 1.0
+        }
+      ],
+      "rooms": [
+        {
+          "id": "f_bath",
+          "name": "Bath",
+          "type": "bathroom",
+          "polygon": [
+            [
+              0,
+              0
+            ],
+            [
+              2.5,
+              0
+            ],
+            [
+              2.5,
+              2.5
+            ],
+            [
+              0,
+              2.5
+            ]
+          ]
+        },
+        {
+          "id": "f_landing",
+          "name": "Landing",
+          "type": "corridor",
+          "polygon": [
+            [
+              2.5,
+              0
+            ],
+            [
+              4.75,
+              0
+            ],
+            [
+              4.75,
+              4.5
+            ],
+            [
+              0,
+              4.5
+            ],
+            [
+              0,
+              2.5
+            ],
+            [
+              2.5,
+              2.5
+            ]
+          ],
+          "furnish": false
+        },
+        {
+          "id": "f_lounge",
+          "name": "Family lounge",
+          "type": "living",
+          "polygon": [
+            [
+              6,
+              0
+            ],
+            [
+              10,
+              0
+            ],
+            [
+              10,
+              4.5
+            ],
+            [
+              6,
+              4.5
+            ]
+          ]
+        },
+        {
+          "id": "f_master",
+          "name": "Master bedroom",
+          "type": "master_bedroom",
+          "polygon": [
+            [
+              0,
+              4.5
+            ],
+            [
+              6,
+              4.5
+            ],
+            [
+              6,
+              10.5
+            ],
+            [
+              0,
+              10.5
+            ]
+          ]
+        },
+        {
+          "id": "f_bed2",
+          "name": "Bedroom 2",
+          "type": "kids_bedroom",
+          "polygon": [
+            [
+              6,
+              4.5
+            ],
+            [
+              10,
+              4.5
+            ],
+            [
+              10,
+              10.5
+            ],
+            [
+              6,
+              10.5
+            ]
+          ]
+        },
+        {
+          "id": "f_balcony",
+          "name": "Balcony",
+          "type": "balcony",
+          "polygon": [
+            [
+              0,
+              10.5
+            ],
+            [
+              10,
+              10.5
+            ],
+            [
+              10,
+              12
+            ],
+            [
+              0,
+              12
+            ]
+          ],
+          "ceiling": false
+        },
+        {
+          "id": "f_landing2",
+          "name": "Stair top",
+          "type": "corridor",
+          "polygon": [
+            [
+              4.75,
+              4.0
+            ],
+            [
+              6,
+              4.0
+            ],
+            [
+              6,
+              4.5
+            ],
+            [
+              4.75,
+              4.5
+            ]
+          ],
+          "furnish": false
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "source": "Synthetic example plan shipped with Plinth."
+  }
+}
