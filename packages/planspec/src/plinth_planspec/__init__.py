@@ -19,6 +19,7 @@ from .models import (
     Wall,
     WallKind,
 )
+from .quantities import RateCard, estimate, estimate_csv, takeoff
 from .summary import summarize
 from .svg import render_svg
 from .units import resolve, scale_for
@@ -34,6 +35,7 @@ __all__ = [
     "Opening",
     "OpeningType",
     "Plan",
+    "RateCard",
     "Report",
     "Room",
     "RoomType",
@@ -44,11 +46,14 @@ __all__ = [
     "Units",
     "Wall",
     "WallKind",
+    "estimate",
+    "estimate_csv",
     "json_schema",
     "render_svg",
     "resolve",
     "scale_for",
     "summarize",
+    "takeoff",
     "validate",
     "validate_data",
 ]

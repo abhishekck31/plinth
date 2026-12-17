@@ -7,7 +7,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import json_schema, render_svg, summarize, validate_data
+from . import RateCard, estimate, estimate_csv, json_schema, render_svg, summarize, validate_data
 
 
 def _load(path: str) -> object:
@@ -23,6 +23,10 @@ def main(argv: list[str] | None = None) -> int:
     v.add_argument("--json", action="store_true", help="Print the report as JSON.")
     s = sub.add_parser("summary", help="Room areas and counts.")
     s.add_argument("plan")
+    e = sub.add_parser("estimate", help="Quantities and a priced estimate.")
+    e.add_argument("plan")
+    e.add_argument("--rates", help="A rate card JSON file (default: the built-in sample rates).")
+    e.add_argument("--csv", action="store_true", help="Print CSV instead of JSON.")
     d = sub.add_parser("svg", help="Draw one level as SVG.")
     d.add_argument("plan")
     d.add_argument("--level")
@@ -49,6 +53,11 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     if args.cmd == "summary":
         print(json.dumps(summarize(plan), indent=2))
+        return 0
+    if args.cmd == "estimate":
+        rates = RateCard.model_validate(_load(args.rates)) if args.rates else None
+        est = estimate(plan, rates)
+        print(estimate_csv(est) if args.csv else json.dumps(est, indent=2), end="" if args.csv else "\n")
         return 0
     svg = render_svg(plan, args.level, width=args.width)
     if args.out:
