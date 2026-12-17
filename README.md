@@ -7,6 +7,13 @@
 
 Turn a 2D floor plan into a 3D model your client can explore in the browser.
 
+**Live demo:** [two-storey duplex](https://abhishekck31.github.io/plinth/) ·
+[single-storey bungalow](https://abhishekck31.github.io/plinth/?model=bungalow/model.glb). Both are
+made-up sample plans, built and priced by the real pipeline on every push. The demo is the
+viewer a client gets on a share link: orbit, top view, walk mode, floors, room labels, photo mode
+and the estimate. The plan editor, CAD import, projects and share links need the API server, so
+run the full app with `docker compose up` (below).
+
 Plinth is built for the firms that sell a house before it exists: builders and developers showing
 buyers a flat, realtors listing a plot with a design, and interior studios walking a client through
 the plan. You import or trace the plan once, Plinth builds a light 3D model of it with baked

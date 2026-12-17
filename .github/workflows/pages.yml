@@ -1,0 +1,65 @@
+name: Demo on GitHub Pages
+
+# Builds the two sample plans with the real builder (baked lighting included), prices them with
+# the default rate card, and publishes the standalone viewer (apps/web/demo.html) as a static site.
+# The API, the plan editor and share links need a server, so they are not part of this demo.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build the demo site
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: apps/web/package-lock.json }
+      - name: Install the plan tools and the builder
+        run: pip install -e packages/planspec -e "packages/builder[blender]"
+      - name: Build and price the sample plans
+        run: |
+          for name in demo-duplex sample-bungalow-ft; do
+            out=site-models/$name
+            plinth-build examples/plans/$name.json --out $out --quality standard
+            plinth-plan estimate examples/plans/$name.json > $out/estimate.json
+          done
+      - name: Build the viewer
+        working-directory: apps/web
+        run: |
+          npm ci
+          npx vite build --base "/${GITHUB_REPOSITORY#*/}/" --outDir ../../_site --emptyOutDir
+      - name: Assemble the site
+        run: |
+          cp _site/demo.html _site/index.html     # the dashboard needs the API, so the viewer is the home page
+          mkdir -p _site/demo _site/bungalow
+          cp site-models/demo-duplex/* _site/demo/
+          cp site-models/sample-bungalow-ft/* _site/bungalow/
+          find _site -name '*.map' -delete
+          touch _site/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: _site }
+
+  deploy:
+    name: Publish
+    needs: build
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

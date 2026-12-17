@@ -19,3 +19,5 @@ dump.rdb
 *.glb
 !examples/**/*.glb
 apps/web/public/demo/
+_site/
+site-models/
