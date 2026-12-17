@@ -1,0 +1,29 @@
+# One image for the API, the build worker and migrations.
+# Blender's Python module (bpy) is pinned to Python 3.13, so the base image is too.
+FROM python:3.13-slim-trixie
+
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
+
+# Shared libraries bpy loads even when it renders nothing.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends libx11-6 libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 \
+      libxext6 libsm6 libice6 libgl1 libegl1 libgomp1 \
+ && rm -rf /var/lib/apt/lists/* \
+ && useradd --create-home --uid 10001 plinth
+
+WORKDIR /app
+COPY packages/planspec /app/packages/planspec
+COPY packages/builder /app/packages/builder
+COPY packages/importer /app/packages/importer
+COPY apps/api /app/apps/api
+# Behind a TLS-inspecting proxy, pass its CA: docker build --secret id=ca,src=/path/to/ca.crt ...
+RUN --mount=type=secret,id=ca,required=false \
+    if [ -f /run/secrets/ca ]; then cat /etc/ssl/certs/ca-certificates.crt /run/secrets/ca > /tmp/ca.pem; export PIP_CERT=/tmp/ca.pem; fi; \
+    pip install /app/packages/planspec "/app/packages/builder[blender]" /app/packages/importer /app/apps/api && rm -f /tmp/ca.pem
+
+USER plinth
+WORKDIR /app/apps/api
+ENV PLINTH_ENV=prod PLINTH_BUILDER_CMD="python -m plinth_builder"
+EXPOSE 8000
+HEALTHCHECK --interval=15s --timeout=3s --retries=5 CMD python -c "import urllib.request,sys; urllib.request.urlopen('http://127.0.0.1:8000/api/healthz', timeout=2)" || exit 1
+CMD ["uvicorn", "plinth_api.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--forwarded-allow-ips", "*"]

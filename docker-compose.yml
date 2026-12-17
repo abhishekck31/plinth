@@ -1,0 +1,102 @@
+# Self-hosted Plinth: web + API + build worker + Postgres + Redis + MinIO.
+#   cp .env.example .env   # then set PLINTH_SECRET_KEY and the passwords
+#   docker compose up -d --build
+#   open http://localhost:8080
+name: plinth
+
+x-app: &app
+  build: { context: ., dockerfile: deploy/Dockerfile.api }
+  image: plinth-api:local
+  env_file: [{ path: .env, required: false }]
+  environment:
+    PLINTH_DATABASE_URL: postgresql+psycopg://plinth:${POSTGRES_PASSWORD:-plinth}@db:5432/plinth
+    PLINTH_REDIS_URL: redis://redis:6379/0
+    PLINTH_STORAGE: s3
+    PLINTH_S3_ENDPOINT: http://minio:9000
+    PLINTH_S3_REGION: us-east-1
+    PLINTH_S3_BUCKET: plinth
+    PLINTH_S3_ACCESS_KEY: ${MINIO_ROOT_USER:-plinth}
+    PLINTH_S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-plinth-minio-secret}
+  restart: unless-stopped
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: plinth
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-plinth}
+      POSTGRES_DB: plinth
+    volumes: [db:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U plinth"]
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "60", "1"]
+    volumes: [redis:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+
+  minio:
+    image: minio/minio:latest
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-plinth}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-plinth-minio-secret}
+    volumes: [minio:/data]
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+
+  minio-init:
+    image: minio/mc:latest
+    depends_on: { minio: { condition: service_healthy } }
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - mc alias set local http://minio:9000 "$${MINIO_ROOT_USER}" "$${MINIO_ROOT_PASSWORD}" && mc mb --ignore-existing local/plinth
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-plinth}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-plinth-minio-secret}
+    restart: "no"
+
+  migrate:
+    <<: *app
+    command: ["alembic", "upgrade", "head"]
+    depends_on: { db: { condition: service_healthy } }
+    restart: "no"
+
+  api:
+    <<: *app
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      minio-init: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+  worker:
+    <<: *app
+    command: ["plinth-worker"]
+    healthcheck: { disable: true }
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      minio-init: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+  web:
+    build: { context: ., dockerfile: deploy/Dockerfile.web }
+    image: plinth-web:local
+    ports: ["${PLINTH_PORT:-8080}:8080"]
+    depends_on: { api: { condition: service_healthy } }
+    restart: unless-stopped
+
+volumes:
+  db:
+  redis:
+  minio:
