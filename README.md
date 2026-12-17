@@ -1,0 +1,112 @@
+# Plinth
+
+[![CI](https://github.com/abhishekck31/plinth/actions/workflows/ci.yml/badge.svg)](https://github.com/abhishekck31/plinth/actions/workflows/ci.yml)
+[![Licence: Apache-2.0](https://img.shields.io/badge/licence-Apache--2.0-blue.svg)](LICENSE)
+![Python 3.13](https://img.shields.io/badge/python-3.13-3776ab.svg)
+![TypeScript](https://img.shields.io/badge/typescript-5-3178c6.svg)
+
+Turn a 2D floor plan into a 3D model your client can explore in the browser.
+
+Plinth is built for the firms that sell a house before it exists: builders and developers showing
+buyers a flat, realtors listing a plot with a design, and interior studios walking a client through
+the plan. You import or trace the plan once, Plinth builds a light 3D model of it with baked
+lighting, and you send the client a link. They can orbit the house, look at it from the top like a
+drawing, switch floors, tap a room to jump to it, walk through it on a laptop or a phone, and save
+path-traced photos of any view.
+
+Everything is plain code. There is no AI model and no GPU server: the same plan always gives the
+same model, the lighting is baked once on an ordinary CPU, and the client's own browser draws it.
+
+- **Import**: read a clean DXF or vector PDF export straight into a plan (walls, doors with their
+  swing, windows and named rooms), or trace a scanned plan in the editor.
+- **Plan editor**: draw walls, rooms, doors, windows and stairs over a scanned plan, with snapping,
+  scale calibration, undo, and a live list of problems to fix.
+- **Builder**: headless Blender turns the plan into a single `.glb` (a furnished two-storey house is
+  about 9k triangles and about 1 MB), with furniture by room type and sunlight and bounce light
+  baked into lightmaps with Cycles on the CPU (draft, standard or high quality).
+- **Viewer**: orbit, top view and walk modes, floor switching, room labels, screenshots, and a
+  **photo mode** that path-traces the current view in the browser for a still that looks like a
+  render.
+- **Estimates**: quantities measured from the plan (flooring by finish, paint net of openings,
+  bathroom tiles, skirting, masonry, doors, windows), priced with your studio's own rate card, as a
+  table or a CSV, and optionally shown to the client on the share link.
+- **Share links** per project, with your studio's name, colour and contact, that you can turn off or
+  replace, plus an `<iframe>` snippet to put the model on your own listing or website.
+- **Claude skill** to go from a room list or a plan file to a share link in one step.
+- **Open core**: Apache-2.0, self-hostable with one `docker compose up`.
+
+| | |
+| --- | --- |
+| ![Baked interior of the sample duplex](docs/images/baked-interior.png) | ![Share page with the estimate open](docs/images/share-page-with-estimate.png) |
+| Baked sunlight and bounce light, drawn by the browser | What the client sees on a share link, with the estimate |
+| ![Estimate tab](docs/images/estimate-tab.png) | ![A plan imported from DXF](docs/images/imported-from-dxf.png) |
+| Bill of quantities priced with the studio's rate card | A two-room DXF export, imported and built with no hand tracing |
+
+## How it works
+
+```
+ DXF / vector PDF ─┐
+ scanned plan ─────┼─► plan JSON ─► validate ─► Blender (headless) ─► model.glb + manifest.json ─► browser viewer
+ editor / Claude ──┘   (planspec)                 walls, furniture,        lightmaps baked             orbit · walk ·
+                                                  Cycles CPU bake          with Cycles                 photo mode
+                         └──► quantities ─► rate card ─► estimate (table, CSV, share link)
+```
+
+The plan is the single source of truth. Every output, the model, the drawing and the estimate, is
+computed from it by deterministic code, so a changed plan rebuilds to the same result every time.
+
+## Quick start
+
+```bash
+cp .env.example .env          # set PLINTH_SECRET_KEY and the passwords
+docker compose up -d --build
+open http://localhost:8080    # create a studio, then "New project" > "Sample duplex"
+```
+
+Behind a TLS-inspecting proxy, see [docs/self-hosting.md](docs/self-hosting.md#building-behind-a-proxy).
+
+## Build a model without the server
+
+```bash
+python3.13 -m venv .venv && . .venv/bin/activate     # bpy needs Python 3.13
+pip install -e packages/planspec -e "packages/builder[blender]" -e packages/importer
+plinth-plan validate examples/plans/demo-duplex.json
+plinth-build examples/plans/demo-duplex.json --out out/ --quality draft   # ~15 s; standard ~45 s
+# out/model.glb opens in any glTF viewer; out/manifest.json lists floors, rooms and the walk start point
+plinth-import my-plan.dxf --out my-plan.json        # or a vector PDF: --scale 100 if it isn't 1:100
+plinth-plan estimate examples/plans/demo-duplex.json --csv > quote.csv
+```
+
+## Repository
+
+| Path | What it is |
+| --- | --- |
+| [`packages/planspec`](packages/planspec) | The plan format: models, validation, geometry, SVG drawing, quantities and estimates. Pure Python. |
+| [`packages/builder`](packages/builder) | Plan → `model.glb` + `manifest.json` with headless Blender, lightmaps baked with Cycles. |
+| [`packages/importer`](packages/importer) | DXF and vector PDF → plan. Pure Python (ezdxf, pdfminer.six, shapely). |
+| [`apps/api`](apps/api) | FastAPI service: studios, projects, plan versions, build queue, storage, share links, estimates, CAD import, billing hook. |
+| [`apps/web`](apps/web) | React + three.js app: dashboard, plan editor, 3D viewer with photo mode, estimates, share page, settings. |
+| [`skill/plinth`](skill/plinth) | Claude skill: draft, check, build and share a plan. |
+| [`examples/plans`](examples/plans) | Two synthetic sample plans, one in metres and one in feet. |
+| [`schema`](schema) | JSON Schema of the plan format. |
+| [`deploy`](deploy) | Dockerfiles, nginx config and the production compose file. |
+| [`docs`](docs) | [Architecture](docs/architecture.md), [plan format](docs/plan-format.md), [self-hosting](docs/self-hosting.md), [roadmap](docs/roadmap.md). |
+
+## Develop
+
+```bash
+make setup        # Python venv (3.13) + npm install
+make dev-services # Postgres, Redis and MinIO in Docker
+make api          # API on :8000 (docs at /api/docs)
+make worker       # build worker
+make web          # web app on :5173, proxying /api to :8000
+make check        # lint, type-check and every test
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Security reports: [SECURITY.md](SECURITY.md).
+
+## Licence
+
+Apache-2.0. The builder uses Blender's Python module (`bpy`, GPL), installed separately and not
+distributed with this source. Photo mode uses three-gpu-pathtracer (MIT); the importer uses ezdxf,
+pdfminer.six and shapely (MIT and BSD).
