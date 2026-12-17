@@ -1,0 +1,140 @@
+/*
+  Plinth's look: drafting film and survey ink.
+  Pale blue-grey "film" surfaces, navy ink for lines and type, and one accent:
+  the yellow of site-marking chalk, used only for the thing you act on now
+  (the current floor, the primary action, the selected element).
+  Type is Archivo throughout; its width axis carries the hierarchy, with
+  names and headings set wide and heavy like lettering on a drawing sheet.
+*/
+:root {
+  --film: #eef1f2;
+  --film-2: #e2e7ea;
+  --sheet: #fbfcfc;
+  --ink: #18232e;
+  --ink-2: #2c3a48;
+  --graphite: #5d6b78;
+  --rule: #c9d1d6;
+  --rule-2: #dbe1e4;
+  --chalk: #e9b824;
+  --chalk-soft: #f6e3a1;
+  --chalk-ink: #3a2e05;
+  --signal: #b8432f;
+  --signal-soft: #f5dcd6;
+  --ok: #3e7d5a;
+  --ok-soft: #d8eadf;
+
+  --font: "Archivo Variable", "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --wide: 125%;
+  --t-xs: 0.75rem;
+  --t-sm: 0.875rem;
+  --t-md: 1rem;
+  --t-lg: 1.125rem;
+  --t-xl: 1.3125rem;
+  --t-2xl: 1.5rem;
+  --t-3xl: 2.25rem;
+  --t-4xl: 3rem;
+  --t-5xl: 4.5rem;
+
+  --r-control: 5px;
+  --r-panel: 10px;
+  --lift: 0 1px 0 rgba(24, 35, 46, 0.06), 0 8px 24px -12px rgba(24, 35, 46, 0.28);
+  --focus: 0 0 0 2px var(--sheet), 0 0 0 4px var(--ink);
+  --bar: 52px;
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: var(--t-md);
+  line-height: 1.5;
+  font-variation-settings: "wdth" 100;
+  color: var(--ink);
+  background: var(--film);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-stretch: var(--wide);
+  font-variation-settings: "wdth" 125;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+h1 {
+  font-size: var(--t-3xl);
+  font-weight: 780;
+}
+h2 {
+  font-size: var(--t-2xl);
+  font-weight: 720;
+}
+h3 {
+  font-size: var(--t-lg);
+  font-weight: 680;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.muted {
+  color: var(--graphite);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
