@@ -1,0 +1,94 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    name: Python (lint, types, tests)
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: { POSTGRES_USER: plinth, POSTGRES_PASSWORD: plinth, POSTGRES_DB: plinth_test }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U plinth" --health-interval 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip }
+      - name: Install
+        run: |
+          pip install -e packages/planspec -e "packages/builder[blender]" -e packages/importer -e "apps/api[test]" ruff mypy pytest
+      - name: Ruff
+        run: ruff check . && ruff format --check .
+      - name: Mypy
+        run: mypy
+      - name: Plan format and builder (real Blender builds)
+        run: pytest -q packages/planspec/tests packages/builder/tests packages/importer/tests skill/tests
+      - name: Plan schema is up to date
+        run: plinth-plan schema | diff -u schema/plan.schema.json -
+      - name: API on SQLite
+        working-directory: apps/api
+        run: pytest -q
+      - name: API on Postgres
+        working-directory: apps/api
+        env:
+          PLINTH_TEST_DATABASE_URL: postgresql+psycopg://plinth:plinth@localhost:5432/plinth_test
+        run: pytest -q
+      - name: Build the demo model
+        run: plinth-build examples/plans/demo-duplex.json --out build/demo --texture-size 256 --quality draft
+      - uses: actions/upload-artifact@v4
+        with: { name: demo-model, path: build/demo }
+
+  web:
+    name: Web (lint, types, tests, build)
+    runs-on: ubuntu-24.04
+    needs: python
+    defaults:
+      run: { working-directory: apps/web }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: apps/web/package-lock.json }
+      - run: npm ci
+      - run: npm run lint && npx prettier --check src
+      - run: npm run typecheck
+      - uses: actions/download-artifact@v4
+        with: { name: demo-model, path: build/demo }
+      - name: Unit tests, including walk mode on the real demo model
+        env: { PLINTH_TEST_GLB: "${{ github.workspace }}/apps/web/build/demo/model.glb" }
+        run: npm test
+      - run: npm run build
+
+  docker:
+    name: Docker images
+    runs-on: ubuntu-24.04
+    needs: [python, web]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and start the stack
+        run: |
+          cp .env.example .env
+          sed -i "s/^PLINTH_SECRET_KEY=.*/PLINTH_SECRET_KEY=$(openssl rand -hex 32)/" .env
+          docker compose up -d --build
+          for i in $(seq 1 60); do
+            curl -fsS http://localhost:8080/api/healthz && exit 0
+            sleep 5
+          done
+          docker compose ps; exit 1
+      - name: Smoke test through the web server
+        run: python3 scripts/smoke_api.py http://localhost:8080 examples/plans/demo-duplex.json
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs --tail 200
