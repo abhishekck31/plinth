@@ -1,0 +1,817 @@
+{
+  "$defs": {
+    "Column": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_.-]+$",
+          "title": "Id",
+          "type": "string"
+        },
+        "center": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Center",
+          "type": "array"
+        },
+        "size": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 10000,
+              "type": "number"
+            },
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 10000,
+              "type": "number"
+            }
+          ],
+          "title": "Size",
+          "type": "array"
+        },
+        "height": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Height"
+        }
+      },
+      "required": [
+        "id",
+        "center",
+        "size"
+      ],
+      "title": "Column",
+      "type": "object"
+    },
+    "FloorFinish": {
+      "enum": [
+        "marble",
+        "wood",
+        "tile",
+        "bath_tile",
+        "stone",
+        "outdoor",
+        "concrete",
+        "carpet"
+      ],
+      "title": "FloorFinish",
+      "type": "string"
+    },
+    "FurnitureItem": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "description": "A key from the furniture catalogue.",
+          "maxLength": 48,
+          "minLength": 1,
+          "title": "Type",
+          "type": "string"
+        },
+        "position": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Position",
+          "type": "array"
+        },
+        "rotation": {
+          "default": 0,
+          "description": "Degrees, clockwise in plan view. 0 faces down the page.",
+          "title": "Rotation",
+          "type": "number"
+        },
+        "size": {
+          "anyOf": [
+            {
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional width, depth, height.",
+          "title": "Size"
+        },
+        "variant": {
+          "anyOf": [
+            {
+              "maxLength": 32,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Variant"
+        }
+      },
+      "required": [
+        "type",
+        "position"
+      ],
+      "title": "FurnitureItem",
+      "type": "object"
+    },
+    "Level": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_.-]+$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "elevation": {
+          "default": 0,
+          "description": "Finished floor level above the site datum.",
+          "title": "Elevation",
+          "type": "number"
+        },
+        "height": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Floor to ceiling. Defaults to 3 m / 10 ft.",
+          "title": "Height"
+        },
+        "slab": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Slab thickness. Defaults to 0.15 m / 0.5 ft.",
+          "title": "Slab"
+        },
+        "walls": {
+          "items": {
+            "$ref": "#/$defs/Wall"
+          },
+          "title": "Walls",
+          "type": "array"
+        },
+        "rooms": {
+          "items": {
+            "$ref": "#/$defs/Room"
+          },
+          "title": "Rooms",
+          "type": "array"
+        },
+        "columns": {
+          "items": {
+            "$ref": "#/$defs/Column"
+          },
+          "title": "Columns",
+          "type": "array"
+        },
+        "stairs": {
+          "items": {
+            "$ref": "#/$defs/StairFlight"
+          },
+          "title": "Stairs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "title": "Level",
+      "type": "object"
+    },
+    "Opening": {
+      "additionalProperties": false,
+      "description": "A door, window or plain opening cut into its host wall.\n\n``offset`` is measured along the wall from its ``start`` point to the near\nedge of the opening. ``hinge`` names which end of the opening (towards the\nwall's start or end) carries the hinge. ``swing`` names the side of the\nwall the leaf opens into, looking along the wall from start to end.",
+      "properties": {
+        "id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_.-]+$",
+          "title": "Id",
+          "type": "string"
+        },
+        "type": {
+          "$ref": "#/$defs/OpeningType"
+        },
+        "offset": {
+          "minimum": 0,
+          "title": "Offset",
+          "type": "number"
+        },
+        "width": {
+          "exclusiveMinimum": 0,
+          "maximum": 10000,
+          "title": "Width",
+          "type": "number"
+        },
+        "sill": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Bottom of the opening above the floor.",
+          "title": "Sill"
+        },
+        "head": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Top of the opening above the floor.",
+          "title": "Head"
+        },
+        "hinge": {
+          "default": "start",
+          "enum": [
+            "start",
+            "end"
+          ],
+          "title": "Hinge",
+          "type": "string"
+        },
+        "swing": {
+          "default": "left",
+          "enum": [
+            "left",
+            "right"
+          ],
+          "title": "Swing",
+          "type": "string"
+        },
+        "leaves": {
+          "default": 1,
+          "enum": [
+            1,
+            2
+          ],
+          "title": "Leaves",
+          "type": "integer"
+        },
+        "panes": {
+          "default": 2,
+          "maximum": 8,
+          "minimum": 1,
+          "title": "Panes",
+          "type": "integer"
+        },
+        "open_angle": {
+          "default": 70,
+          "description": "How far a door leaf is shown open, in degrees.",
+          "maximum": 180,
+          "minimum": 0,
+          "title": "Open Angle",
+          "type": "number"
+        },
+        "finish": {
+          "anyOf": [
+            {
+              "maxLength": 32,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional material key, e.g. 'teak'.",
+          "title": "Finish"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "offset",
+        "width"
+      ],
+      "title": "Opening",
+      "type": "object"
+    },
+    "OpeningType": {
+      "enum": [
+        "door",
+        "sliding_door",
+        "window",
+        "opening"
+      ],
+      "title": "OpeningType",
+      "type": "string"
+    },
+    "Room": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_.-]+$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "type": {
+          "$ref": "#/$defs/RoomType",
+          "default": "other"
+        },
+        "polygon": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "maxItems": 256,
+          "minItems": 3,
+          "title": "Polygon",
+          "type": "array"
+        },
+        "floor": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FloorFinish"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Defaults by room type."
+        },
+        "ceiling": {
+          "default": true,
+          "title": "Ceiling",
+          "type": "boolean"
+        },
+        "furnish": {
+          "default": true,
+          "description": "Let the builder place furniture when none is listed.",
+          "title": "Furnish",
+          "type": "boolean"
+        },
+        "furniture": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/FurnitureItem"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Furniture"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "polygon"
+      ],
+      "title": "Room",
+      "type": "object"
+    },
+    "RoomType": {
+      "enum": [
+        "living",
+        "dining",
+        "kitchen",
+        "bedroom",
+        "master_bedroom",
+        "kids_bedroom",
+        "bathroom",
+        "toilet",
+        "study",
+        "balcony",
+        "utility",
+        "foyer",
+        "corridor",
+        "pooja",
+        "store",
+        "staircase",
+        "parking",
+        "terrace",
+        "other"
+      ],
+      "title": "RoomType",
+      "type": "string"
+    },
+    "Site": {
+      "additionalProperties": false,
+      "properties": {
+        "ground": {
+          "default": true,
+          "description": "Draw a ground plane around the building.",
+          "title": "Ground",
+          "type": "boolean"
+        },
+        "ground_finish": {
+          "default": "grass",
+          "enum": [
+            "grass",
+            "paving",
+            "none"
+          ],
+          "title": "Ground Finish",
+          "type": "string"
+        },
+        "margin": {
+          "default": 6,
+          "description": "Ground extends this far past the building.",
+          "minimum": 0,
+          "title": "Margin",
+          "type": "number"
+        }
+      },
+      "title": "Site",
+      "type": "object"
+    },
+    "StairFlight": {
+      "additionalProperties": false,
+      "description": "A straight run of steps (or a landing when ``z_start == z_end``).\n\nThe flight runs along the centre line from ``start`` to ``end``. Heights are\nrelative to the level's floor; use negative values for a stair that goes\ndown to the level below.",
+      "properties": {
+        "id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_.-]+$",
+          "title": "Id",
+          "type": "string"
+        },
+        "start": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Start",
+          "type": "array"
+        },
+        "end": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "End",
+          "type": "array"
+        },
+        "width": {
+          "exclusiveMinimum": 0,
+          "maximum": 10000,
+          "title": "Width",
+          "type": "number"
+        },
+        "z_start": {
+          "title": "Z Start",
+          "type": "number"
+        },
+        "z_end": {
+          "title": "Z End",
+          "type": "number"
+        },
+        "steps": {
+          "anyOf": [
+            {
+              "maximum": 64,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Steps"
+        }
+      },
+      "required": [
+        "id",
+        "start",
+        "end",
+        "width",
+        "z_start",
+        "z_end"
+      ],
+      "title": "StairFlight",
+      "type": "object"
+    },
+    "Style": {
+      "additionalProperties": false,
+      "properties": {
+        "preset": {
+          "$ref": "#/$defs/StylePreset",
+          "default": "warm-modern"
+        },
+        "wall_interior": {
+          "anyOf": [
+            {
+              "pattern": "^#[0-9a-fA-F]{6}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Wall Interior"
+        },
+        "wall_exterior": {
+          "anyOf": [
+            {
+              "pattern": "^#[0-9a-fA-F]{6}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Wall Exterior"
+        },
+        "accent": {
+          "anyOf": [
+            {
+              "pattern": "^#[0-9a-fA-F]{6}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Accent"
+        },
+        "trim": {
+          "anyOf": [
+            {
+              "pattern": "^#[0-9a-fA-F]{6}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Trim"
+        }
+      },
+      "title": "Style",
+      "type": "object"
+    },
+    "StylePreset": {
+      "enum": [
+        "warm-modern",
+        "minimal",
+        "earthy",
+        "monochrome"
+      ],
+      "title": "StylePreset",
+      "type": "string"
+    },
+    "Units": {
+      "enum": [
+        "ft",
+        "m"
+      ],
+      "title": "Units",
+      "type": "string"
+    },
+    "Wall": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_.-]+$",
+          "title": "Id",
+          "type": "string"
+        },
+        "start": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Start",
+          "type": "array"
+        },
+        "end": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "End",
+          "type": "array"
+        },
+        "thickness": {
+          "exclusiveMinimum": 0,
+          "maximum": 10000,
+          "title": "Thickness",
+          "type": "number"
+        },
+        "height": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Defaults to the level height.",
+          "title": "Height"
+        },
+        "base": {
+          "default": 0,
+          "description": "Bottom of the wall above the level's floor.",
+          "title": "Base",
+          "type": "number"
+        },
+        "kind": {
+          "$ref": "#/$defs/WallKind",
+          "default": "interior"
+        },
+        "openings": {
+          "items": {
+            "$ref": "#/$defs/Opening"
+          },
+          "title": "Openings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "start",
+        "end",
+        "thickness"
+      ],
+      "title": "Wall",
+      "type": "object"
+    },
+    "WallKind": {
+      "enum": [
+        "exterior",
+        "interior",
+        "parapet"
+      ],
+      "title": "WallKind",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "name": {
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+    },
+    "units": {
+      "$ref": "#/$defs/Units",
+      "default": "ft"
+    },
+    "levels": {
+      "items": {
+        "$ref": "#/$defs/Level"
+      },
+      "maxItems": 12,
+      "minItems": 1,
+      "title": "Levels",
+      "type": "array"
+    },
+    "style": {
+      "$ref": "#/$defs/Style"
+    },
+    "site": {
+      "$ref": "#/$defs/Site"
+    },
+    "meta": {
+      "additionalProperties": true,
+      "description": "Free-form data for tools (editor underlay, source file). Ignored by the builder.",
+      "title": "Meta",
+      "type": "object"
+    }
+  },
+  "required": [
+    "name",
+    "levels"
+  ],
+  "title": "Plinth plan",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plinth.dev/schema/plan-1.0.json"
+}

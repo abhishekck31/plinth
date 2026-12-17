@@ -1,0 +1,452 @@
+{
+  "schema_version": "1.0",
+  "name": "Sample bungalow (feet)",
+  "units": "ft",
+  "style": {
+    "preset": "warm-modern"
+  },
+  "site": {
+    "ground": true,
+    "ground_finish": "grass",
+    "margin": 14
+  },
+  "levels": [
+    {
+      "id": "GF",
+      "name": "Ground floor",
+      "elevation": 0,
+      "height": 10,
+      "slab": 0.5,
+      "walls": [
+        {
+          "id": "n",
+          "start": [
+            0,
+            0
+          ],
+          "end": [
+            32,
+            0
+          ],
+          "thickness": 0.75,
+          "kind": "exterior",
+          "openings": [
+            {
+              "id": "n_bed1",
+              "type": "window",
+              "offset": 4,
+              "width": 4
+            },
+            {
+              "id": "n_bath",
+              "type": "window",
+              "offset": 15.5,
+              "width": 2.5,
+              "sill": 5
+            },
+            {
+              "id": "n_bed2",
+              "type": "window",
+              "offset": 24,
+              "width": 4
+            }
+          ]
+        },
+        {
+          "id": "e",
+          "start": [
+            32,
+            0
+          ],
+          "end": [
+            32,
+            44
+          ],
+          "thickness": 0.75,
+          "kind": "exterior",
+          "openings": [
+            {
+              "id": "e_bed2",
+              "type": "window",
+              "offset": 6,
+              "width": 4
+            },
+            {
+              "id": "e_din",
+              "type": "window",
+              "offset": 19,
+              "width": 5,
+              "panes": 3
+            },
+            {
+              "id": "e_kit",
+              "type": "window",
+              "offset": 35,
+              "width": 4
+            }
+          ]
+        },
+        {
+          "id": "s",
+          "start": [
+            32,
+            44
+          ],
+          "end": [
+            0,
+            44
+          ],
+          "thickness": 0.75,
+          "kind": "exterior",
+          "openings": [
+            {
+              "id": "s_kit",
+              "type": "window",
+              "offset": 4,
+              "width": 4
+            },
+            {
+              "id": "main",
+              "type": "door",
+              "offset": 17,
+              "width": 3.5,
+              "hinge": "end",
+              "swing": "right",
+              "finish": "teak"
+            },
+            {
+              "id": "s_liv",
+              "type": "window",
+              "offset": 24,
+              "width": 6,
+              "panes": 3,
+              "sill": 2
+            }
+          ]
+        },
+        {
+          "id": "w",
+          "start": [
+            0,
+            44
+          ],
+          "end": [
+            0,
+            0
+          ],
+          "thickness": 0.75,
+          "kind": "exterior",
+          "openings": [
+            {
+              "id": "w_liv",
+              "type": "window",
+              "offset": 4,
+              "width": 6,
+              "panes": 3,
+              "sill": 2
+            },
+            {
+              "id": "w_din",
+              "type": "window",
+              "offset": 18,
+              "width": 5,
+              "panes": 3
+            },
+            {
+              "id": "w_bed1",
+              "type": "window",
+              "offset": 34,
+              "width": 4
+            }
+          ]
+        },
+        {
+          "id": "i_mid",
+          "start": [
+            0,
+            16
+          ],
+          "end": [
+            32,
+            16
+          ],
+          "thickness": 0.375,
+          "kind": "interior",
+          "openings": [
+            {
+              "id": "d_bed1",
+              "type": "door",
+              "offset": 9,
+              "width": 3
+            },
+            {
+              "id": "d_toilet",
+              "type": "door",
+              "offset": 15.75,
+              "width": 2.5
+            },
+            {
+              "id": "d_bed2",
+              "type": "door",
+              "offset": 22.5,
+              "width": 3
+            }
+          ]
+        },
+        {
+          "id": "i_bath",
+          "start": [
+            14,
+            0
+          ],
+          "end": [
+            14,
+            16
+          ],
+          "thickness": 0.375,
+          "kind": "interior",
+          "openings": [
+            {
+              "id": "d_bath",
+              "type": "door",
+              "offset": 2,
+              "width": 2.5
+            }
+          ]
+        },
+        {
+          "id": "i_bed2",
+          "start": [
+            20,
+            0
+          ],
+          "end": [
+            20,
+            16
+          ],
+          "thickness": 0.375,
+          "kind": "interior",
+          "openings": []
+        },
+        {
+          "id": "i_wet",
+          "start": [
+            14,
+            8
+          ],
+          "end": [
+            20,
+            8
+          ],
+          "thickness": 0.375,
+          "kind": "interior",
+          "openings": []
+        },
+        {
+          "id": "i_front",
+          "start": [
+            0,
+            30
+          ],
+          "end": [
+            32,
+            30
+          ],
+          "thickness": 0.375,
+          "kind": "interior",
+          "openings": [
+            {
+              "id": "arch",
+              "type": "opening",
+              "offset": 6,
+              "width": 7
+            },
+            {
+              "id": "d_kit",
+              "type": "door",
+              "offset": 23,
+              "width": 3
+            }
+          ]
+        },
+        {
+          "id": "i_kit",
+          "start": [
+            20,
+            30
+          ],
+          "end": [
+            20,
+            44
+          ],
+          "thickness": 0.375,
+          "kind": "interior",
+          "openings": []
+        }
+      ],
+      "rooms": [
+        {
+          "id": "bed1",
+          "name": "Master bedroom",
+          "type": "master_bedroom",
+          "polygon": [
+            [
+              0,
+              0
+            ],
+            [
+              14,
+              0
+            ],
+            [
+              14,
+              16
+            ],
+            [
+              0,
+              16
+            ]
+          ]
+        },
+        {
+          "id": "bath",
+          "name": "Bath",
+          "type": "bathroom",
+          "polygon": [
+            [
+              14,
+              0
+            ],
+            [
+              20,
+              0
+            ],
+            [
+              20,
+              8
+            ],
+            [
+              14,
+              8
+            ]
+          ]
+        },
+        {
+          "id": "toilet",
+          "name": "Toilet",
+          "type": "toilet",
+          "polygon": [
+            [
+              14,
+              8
+            ],
+            [
+              20,
+              8
+            ],
+            [
+              20,
+              16
+            ],
+            [
+              14,
+              16
+            ]
+          ]
+        },
+        {
+          "id": "bed2",
+          "name": "Bedroom",
+          "type": "bedroom",
+          "polygon": [
+            [
+              20,
+              0
+            ],
+            [
+              32,
+              0
+            ],
+            [
+              32,
+              16
+            ],
+            [
+              20,
+              16
+            ]
+          ]
+        },
+        {
+          "id": "dining",
+          "name": "Dining",
+          "type": "dining",
+          "polygon": [
+            [
+              0,
+              16
+            ],
+            [
+              32,
+              16
+            ],
+            [
+              32,
+              30
+            ],
+            [
+              0,
+              30
+            ]
+          ]
+        },
+        {
+          "id": "living",
+          "name": "Living",
+          "type": "living",
+          "polygon": [
+            [
+              0,
+              30
+            ],
+            [
+              20,
+              30
+            ],
+            [
+              20,
+              44
+            ],
+            [
+              0,
+              44
+            ]
+          ]
+        },
+        {
+          "id": "kitchen",
+          "name": "Kitchen",
+          "type": "kitchen",
+          "polygon": [
+            [
+              20,
+              30
+            ],
+            [
+              32,
+              30
+            ],
+            [
+              32,
+              44
+            ],
+            [
+              20,
+              44
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}
