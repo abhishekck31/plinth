@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+# Node
+node_modules/
+apps/web/dist/
+# Local data and outputs
+.env
+build/
+out/
+data/
+*.sqlite
+dump.rdb
+*.glb
+!examples/**/*.glb
+apps/web/public/demo/

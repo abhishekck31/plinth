@@ -1,0 +1,15 @@
+Plinth
+Copyright 2026 The Plinth authors
+
+This product includes software developed as part of the Plinth project
+and is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Blender (bpy) is used as a separate, optionally installed dependency of the
+builder and is licensed under the GNU GPL; it is not distributed with this
+source code.
+
+Other dependencies are installed by the package managers and not distributed
+with this source: three.js, three-mesh-bvh and three-gpu-pathtracer (MIT) in
+the web app; ezdxf and pdfminer.six (MIT) and shapely (BSD-3-Clause) in the
+importer; OpenImageDenoise (Apache-2.0), loaded from Blender's own install,
+in the builder.
