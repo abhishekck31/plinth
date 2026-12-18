@@ -66,7 +66,9 @@ def main(base: str, plan_path: str) -> None:
     st, body = c.call("POST", f"/api/projects/{pid}/builds", {})
     check("start build", st, body)
     builds: list[dict[str, Any]] = []
-    for _ in range(180):
+    # a standard-quality bake with the photographed kit takes a few minutes on a CI runner;
+    # the API itself allows 15 (build_timeout_s)
+    for _ in range(600):
         st, builds = c.call("GET", f"/api/projects/{pid}/builds")
         if builds and builds[0]["status"] in ("succeeded", "failed"):
             break
