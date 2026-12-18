@@ -14,9 +14,11 @@ import {
   type PerspectiveCamera as PerspCam,
 } from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import type { EffectComposer as Composer } from "postprocessing";
 import type { OrbitControls as OrbitImpl } from "three-stdlib";
 import type { Manifest, ManifestLighting, ManifestRoom } from "../api/types";
 import { applyLightmaps, applyVisibility, sunDirection, indexModel, sortedLevels, type ModelIndex } from "./model";
+import { Effects } from "./Effects";
 import { PhotoMode, type PhotoProgress } from "./PhotoMode";
 import { SectionStack } from "./SectionStack";
 import { EYE, stepWalker } from "./walk";
@@ -34,7 +36,19 @@ interface Props {
 
 /* ---------- scene pieces ---------- */
 
-function Lighting({ index, lighting }: { index: ModelIndex | null; lighting?: ManifestLighting }) {
+function Lighting({
+  index,
+  lighting,
+  sky,
+  effects,
+}: {
+  index: ModelIndex | null;
+  lighting?: ManifestLighting;
+  /** show the photographed sky behind the model (not in the flat top view) */
+  sky: boolean;
+  /** the screen effects tone-map the background too, so it is dimmed to match */
+  effects: boolean;
+}) {
   const { gl, scene, invalidate } = useThree();
   const sun = useRef<DirectionalLight>(null);
   // Baked models carry their own light; live lights would light them twice.
@@ -45,14 +59,25 @@ function Lighting({ index, lighting }: { index: ModelIndex | null; lighting?: Ma
     scene.environment = env;
     // With baked light the environment only feeds reflections on glossy floors and glass.
     scene.environmentIntensity = baked ? 0.18 : 0.75;
-    scene.background = new Color(baked ? "#e3e9ee" : "#dfe5e8");
-    gl.toneMappingExposure = baked ? (lighting?.exposure ?? 0.5) : 1;
+    const exposure = baked ? (lighting?.exposure ?? 0.5) : 1;
+    const panorama = sky ? index?.sky : null;
+    if (panorama) {
+      // An sRGB background is shown as stored unless the effects tone-map it with the
+      // model; then undo the exposure so the view outside keeps its brightness.
+      scene.background = panorama.texture;
+      scene.backgroundRotation.set(0, MathUtils.degToRad(panorama.rotation), 0);
+      scene.backgroundIntensity = effects ? 1 / exposure : 1;
+    } else {
+      scene.background = new Color(baked ? "#e3e9ee" : "#dfe5e8");
+      scene.backgroundIntensity = 1;
+    }
+    gl.toneMappingExposure = exposure;
     invalidate();
     return () => {
       env.dispose();
       pmrem.dispose();
     };
-  }, [gl, scene, baked, lighting?.exposure, invalidate]);
+  }, [gl, scene, baked, lighting?.exposure, invalidate, sky, effects, index]);
   useEffect(() => {
     const s = sun.current;
     if (!s || !index) return;
@@ -231,6 +256,9 @@ function TopRig({
   );
 }
 
+/** How much of looking up or down (radians) is done by shifting the lens instead of tilting. */
+const LENS_SHIFT = 0.42;
+
 interface WalkInput {
   keys: Set<string>;
   stick: { x: number; y: number };
@@ -256,6 +284,11 @@ function WalkRig({
   const vy = useRef({ vy: 0 });
   const levels = useMemo(() => sortedLevels(manifest), [manifest]);
   const lastLevel = useRef<string | null>(null);
+  const size = useThree((st) => st.size);
+  useEffect(() => {
+    const c = cam.current;
+    return () => c?.clearViewOffset();
+  }, []);
   useEffect(() => {
     const c = cam.current;
     if (!c) return;
@@ -287,7 +320,14 @@ function WalkRig({
     const right = new Vector3(-fwd.z, 0, fwd.x);
     const move = fwd.multiplyScalar(f * speed).add(right.multiplyScalar(s * speed));
     stepWalker(c.position, move, vy.current, index.colliders, index.ground, dt);
-    c.rotation.set(pitch.current, yaw.current, 0, "YXZ");
+    // Interior photographers keep the camera level and shift the lens, so walls stay
+    // upright. Up to LENS_SHIFT of the look up or down is a shift; only beyond that
+    // does the camera tilt.
+    const lens = MathUtils.clamp(pitch.current, -LENS_SHIFT, LENS_SHIFT);
+    c.rotation.set(pitch.current - lens, yaw.current, 0, "YXZ");
+    const shift = (Math.tan(lens) / (2 * Math.tan(MathUtils.degToRad(c.fov / 2)))) * size.height;
+    if (Math.abs(shift) > 0.5) c.setViewOffset(size.width, size.height, 0, -shift, size.width, size.height);
+    else if (c.view) c.clearViewOffset();
     // which floor are we standing on?
     const feet = c.position.y - EYE;
     let cur = levels[0]?.id ?? "";
@@ -300,16 +340,26 @@ function WalkRig({
   return <PerspectiveCamera ref={cam} makeDefault fov={70} near={0.05} far={300} />;
 }
 
-function Screenshot({ trigger, name }: { trigger: number; name: string }) {
+function Screenshot({
+  trigger,
+  name,
+  composer,
+}: {
+  trigger: number;
+  name: string;
+  composer: React.RefObject<Composer | null>;
+}) {
   const { gl, scene, camera } = useThree();
   useEffect(() => {
     if (!trigger) return;
-    gl.render(scene, camera);
+    // with screen effects on, the picture is what the composer draws, tone mapping included
+    if (composer.current) composer.current.render();
+    else gl.render(scene, camera);
     const a = document.createElement("a");
     a.href = gl.domElement.toDataURL("image/png");
     a.download = `${name.replace(/[^\w-]+/g, "-").toLowerCase() || "plinth"}.png`;
     a.click();
-  }, [trigger, gl, scene, camera, name]);
+  }, [trigger, gl, scene, camera, name, composer]);
   return null;
 }
 
@@ -399,7 +449,12 @@ export function Viewer({ modelUrl, manifest, actions, initialMode = "orbit", cla
   const [photo, setPhoto] = useState(false);
   const [photoSave, setPhotoSave] = useState(0);
   const [photoProgress, setPhotoProgress] = useState<PhotoProgress | null>(null);
+  // the denoised picture, laid over the canvas until the view moves
+  const [photoClean, setPhotoClean] = useState<string | null>(null);
   const [coarse] = useState(() => typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches);
+  // screen effects for the live view; photo mode draws its own picture
+  const effects = !!index && !photo;
+  const composer = useRef<Composer | null>(null);
   const wrap = useRef<HTMLDivElement>(null);
   const input = useRef<WalkInput>({ keys: new Set(), stick: { x: 0, y: 0 }, look: { dx: 0, dy: 0 } });
   const drag = useRef<{ x: number; y: number; id: number } | null>(null);
@@ -522,7 +577,7 @@ export function Viewer({ modelUrl, manifest, actions, initialMode = "orbit", cla
         onPointerUp={() => (drag.current = null)}
         onPointerCancel={() => (drag.current = null)}
       >
-        <Lighting index={index} lighting={manifest.lighting} />
+        <Lighting index={index} lighting={manifest.lighting} sky={mode !== "top"} effects={effects} />
         <Suspense fallback={null}>
           <Model url={modelUrl} onIndex={onIndex} />
         </Suspense>
@@ -539,13 +594,16 @@ export function Viewer({ modelUrl, manifest, actions, initialMode = "orbit", cla
             save={photoSave}
             name={manifest.name}
             onProgress={setPhotoProgress}
+            onDenoised={setPhotoClean}
           />
         )}
         {index && labels && !photo && mode !== "walk" && (
           <RoomLabels rooms={rooms} onPick={pickRoom} compact={mode === "top"} />
         )}
-        <Screenshot trigger={shot} name={manifest.name} />
+        <Screenshot trigger={shot} name={manifest.name} composer={composer} />
+        {effects && <Effects light={coarse} composer={composer} />}
       </Canvas>
+      {photo && photoClean && <img className="photo-clean" src={photoClean} alt="" aria-hidden="true" />}
 
       {!index && (
         <div className="viewer-loading">

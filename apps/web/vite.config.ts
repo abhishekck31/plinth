@@ -18,7 +18,19 @@ export default defineConfig({
       output: {
         // Vite 8 bundles with Rolldown: group the 3D stack into one cacheable vendor chunk.
         advancedChunks: {
-          groups: [{ name: "three", test: /node_modules[\\/](three|@react-three|three-stdlib|camera-controls)[\\/]/ }],
+          groups: [
+            // the walk view's ambient occlusion, bloom and anti-aliasing, cached on their own
+            {
+              name: "effects",
+              test: /node_modules[\\/](postprocessing|n8ao|@react-three[\\/]postprocessing)[\\/]/,
+              priority: 1,
+            },
+            {
+              name: "three",
+              test: /node_modules[\\/](three|@react-three[\\/](?!postprocessing)[^\\/]+|three-stdlib|camera-controls)[\\/]/,
+              priority: 2,
+            },
+          ],
         },
       },
     },

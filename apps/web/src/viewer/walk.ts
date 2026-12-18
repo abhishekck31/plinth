@@ -11,7 +11,9 @@ const ray = new Raycaster();
 const down = new Vector3(0, -1, 0);
 
 function shown(o: Object3D): boolean {
-  for (let p: Object3D | null = o; p; p = p.parent) if (!p.visible) return false;
+  // a furniture collider stands in for its piece, which may be hidden with its level
+  const start = (o.userData.proxyOf as Object3D | undefined) ?? o;
+  for (let p: Object3D | null = start; p; p = p.parent) if (!p.visible) return false;
   return true;
 }
 

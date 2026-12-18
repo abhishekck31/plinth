@@ -58,6 +58,25 @@ def register(name: str, size: tuple[float, float, float]) -> Callable[[Builder],
     return deco
 
 
+# Pieces the furniture kit (kit.py) combines with photographed models; not plan kinds.
+PARTS: dict[str, Builder] = {}
+
+
+def part(name: str) -> Callable[[Builder], Builder]:
+    def deco(fn: Builder) -> Builder:
+        PARTS[name] = fn
+        return fn
+
+    return deco
+
+
+def place_part(
+    batch: MeshBatch, name: str, position: tuple[float, float], rotation: float, size: tuple[float, float, float]
+) -> None:
+    w, d, h = size
+    PARTS[name](Item(batch, Frame.rotated(position, rotation)), w, d, h, None)
+
+
 def place(
     batch: MeshBatch,
     kind: str,
@@ -77,25 +96,48 @@ def place(
 # ---------------------------------------------------------------- bedroom
 @register("bed", (1.6, 2.1, 1.05))
 def bed(it: Item, w: float, d: float, h: float, variant: str | None) -> None:
+    """Upholstered bed: channel-tufted headboard, mattress, a duvet that drapes over the sides."""
     hw, hd = w / 2, d / 2
-    it.box(-hw + 0.08, hw - 0.08, -hd + 0.15, hd - 0.12, 0.0, 0.1, "metal_dark")
-    it.box(-hw, hw, -hd + 0.06, hd, 0.1, 0.36, "wood_dark")
-    it.box(-hw + 0.03, hw - 0.03, -hd + 0.1, hd - 0.03, 0.36, 0.58, "bedding")
-    it.box(-hw - 0.02, hw + 0.02, -hd + 0.75, hd + 0.01, 0.52, 0.62, "fabric_main")
-    it.box(-hw - 0.025, hw + 0.025, hd - 0.6, hd - 0.25, 0.55, 0.64, "fabric_accent")
-    it.box(-hw - 0.06, hw + 0.06, -hd, -hd + 0.08, 0.0, h, "fabric_main")
+    for sx in (-1, 1):  # short legs
+        for y in (-hd + 0.12, hd - 0.08):
+            it.box(sx * (hw - 0.08) - 0.025, sx * (hw - 0.08) + 0.025, y - 0.025, y + 0.025, 0.0, 0.1, "wood_dark")
+    it.box(-hw, hw, -hd + 0.08, hd, 0.1, 0.34, "fabric_main")  # upholstered base
+    it.box(-hw + 0.04, hw - 0.04, -hd + 0.12, hd - 0.04, 0.34, 0.56, "bedding")  # mattress
+    top = 0.6
+    dz = -hd + 0.62  # duvet folded back here
+    it.box(-hw - 0.01, hw + 0.01, dz, hd + 0.01, 0.52, top, "duvet")
+    for sx in (-1, 1):  # sides hang down over the mattress
+        x0 = sx * (hw + 0.01)
+        it.box(min(x0, x0 + sx * 0.035), max(x0, x0 + sx * 0.035), dz, hd + 0.01, 0.3, top, "duvet")
+    it.box(-hw - 0.01, hw + 0.01, hd + 0.01, hd + 0.045, 0.3, top, "duvet")
+    it.box(-hw - 0.012, hw + 0.012, dz - 0.05, dz + 0.12, 0.56, top + 0.035, "duvet")  # fold
+    it.box(-hw - 0.02, hw + 0.02, hd - 0.55, hd - 0.2, top, top + 0.025, "fabric_accent")  # throw
+    # headboard: a frame with vertical channels
+    it.box(-hw - 0.05, hw + 0.05, -hd, -hd + 0.06, 0.1, h, "fabric_main")
+    n = max(4, round(w / 0.2))
+    cw = (w + 0.06) / n
+    for i in range(n):
+        x0 = -hw - 0.03 + i * cw
+        it.box(x0 + 0.006, x0 + cw - 0.006, -hd + 0.06, -hd + 0.1, 0.62, h - 0.04, "fabric_main")
     pw = (w - 0.3) / 2
     for sx in (-1, 1):
         cx = sx * (pw / 2 + 0.05)
-        it.box(cx - pw / 2, cx + pw / 2, -hd + 0.14, -hd + 0.5, 0.58, 0.72, "bedding")
+        it.box(cx - pw / 2, cx + pw / 2, -hd + 0.14, -hd + 0.52, 0.56, 0.74, "bedding")
+        it.box(cx - pw / 2 + 0.06, cx + pw / 2 - 0.06, -hd + 0.36, -hd + 0.56, 0.56, 0.68, "fabric_accent")
 
 
 @register("nightstand", (0.5, 0.4, 0.5))
 def nightstand(it: Item, w: float, d: float, h: float, variant: str | None) -> None:
     it.box(-w / 2, w / 2, -d / 2, d / 2, 0.12, h, "wood_dark")
     it.box(-w / 2 + 0.03, w / 2 - 0.03, -d / 2 + 0.03, d / 2 - 0.05, 0.0, 0.12, "metal_dark")
-    it.cyl(0.0, -0.03, h, h + 0.32, 0.05, "brass", seg=8)
-    it.cyl(0.0, -0.03, h + 0.24, h + 0.46, 0.15, "bedding", r1=0.11, seg=14)
+    table_lamp(it, w, d, h, variant)
+
+
+@part("table_lamp")
+def table_lamp(it: Item, w: float, d: float, h: float, variant: str | None) -> None:
+    it.cyl(0.0, -0.03, h, h + 0.012, 0.07, "brass", seg=16)
+    it.cyl(0.0, -0.03, h, h + 0.32, 0.012, "brass", seg=8)
+    it.cyl(0.0, -0.03, h + 0.24, h + 0.46, 0.15, "lampshade", r1=0.11, seg=24)
 
 
 @register("wardrobe", (1.8, 0.6, 2.2))
@@ -135,6 +177,8 @@ def sofa(it: Item, w: float, d: float, h: float, variant: str | None) -> None:
     for i in range(seats):
         x0 = -hw + arm + i * sw
         it.box(x0 + 0.01, x0 + sw - 0.01, -hd + 0.24, hd - 0.02, 0.4, 0.5, "fabric_main")
+    if variant == "plain":
+        return
     for i, x in enumerate((-hw + arm + 0.25, hw - arm - 0.25)):
         it.box(x - 0.2, x + 0.2, -hd + 0.24, -hd + 0.36, 0.5, 0.88, "fabric_accent" if i == 0 else "fabric_warm")
 
@@ -171,9 +215,18 @@ def tv_unit(it: Item, w: float, d: float, h: float, variant: str | None) -> None
     hw, hd = w / 2, d / 2
     it.box(-hw, hw, -hd, hd, 0.2, h, "wood_light")
     it.box(-hw + 0.02, hw - 0.02, hd - 0.01, hd + 0.005, 0.22, h - 0.02, "wood_dark")
-    tw = min(1.45, w * 0.8)
-    it.box(-tw / 2, tw / 2, -hd, -hd + 0.05, 1.0, 1.0 + tw * 0.5625, {"*": "metal_dark", "b-": "screen"})
+    tv_screen(it, w, d, h, variant)
     it.cyl(hw - 0.2, 0.0, h, h + 0.3, 0.07, "ceramic", seg=10)
+
+
+@part("tv_screen")
+def tv_screen(it: Item, w: float, d: float, h: float, variant: str | None) -> None:
+    """A wall-mounted flat screen over the unit; thin bezel, black glass front."""
+    hd = d / 2
+    tw = min(1.45, w * 0.8)
+    th = tw * 0.5625
+    it.box(-tw / 2, tw / 2, -hd, -hd + 0.035, 1.0, 1.0 + th, {"*": "metal_dark", "b-": "screen"})
+    it.box(-tw / 2 + 0.2, tw / 2 - 0.2, -hd - 0.01, -hd, 1.05, 1.0 + th - 0.05, "metal_dark")
 
 
 @register("rug", (2.4, 1.7, 0.012))
@@ -241,6 +294,8 @@ def dining_table(it: Item, w: float, d: float, h: float, variant: str | None) ->
                 h - 0.04,
                 "wood_dark",
             )
+    if variant == "nochairs":
+        return
     seats = int(variant) if variant and variant.isdigit() else (6 if w >= 1.6 else 4)
     per_side = max(1, (seats - (2 if seats >= 6 else 0)) // 2)
     for i in range(per_side):

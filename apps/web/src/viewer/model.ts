@@ -1,4 +1,15 @@
-import { Box3, MathUtils, Mesh, SRGBColorSpace, Vector3, type Material, type Object3D, type Texture } from "three";
+import {
+  Box3,
+  BoxGeometry,
+  EquirectangularReflectionMapping,
+  MathUtils,
+  Mesh,
+  SRGBColorSpace,
+  Vector3,
+  type Material,
+  type Object3D,
+  type Texture,
+} from "three";
 import type { Manifest } from "../api/types";
 
 export interface ModelIndex {
@@ -12,10 +23,19 @@ export interface ModelIndex {
   box: Box3;
   /** meshes that carry a baked lightmap */
   baked: number;
+  /** the photographed sky the builder packed in, if any (see `takeSky`) */
+  sky: SkyInfo | null;
+}
+
+/** The panorama to show through the windows, and how far to turn it so its sun matches the bake. */
+export interface SkyInfo {
+  texture: Texture;
+  /** `scene.backgroundRotation.y`, in degrees */
+  rotation: number;
 }
 
 // Stairs are walked on, not bumped into, so they are ground only.
-const SOLID = new Set(["walls", "doors", "glass", "frames", "columns", "furniture"]);
+const SOLID = new Set(["walls", "doors", "glass", "frames", "columns"]);
 const GROUND = new Set(["floors", "stairs", "site"]);
 
 /**
@@ -24,7 +44,15 @@ const GROUND = new Set(["floors", "stairs", "site"]);
  * the viewer switches and collides with.
  */
 export function indexModel(root: Object3D): ModelIndex {
-  const idx: ModelIndex = { levels: new Map(), ceilings: [], colliders: [], ground: [], box: new Box3(), baked: 0 };
+  const idx: ModelIndex = {
+    levels: new Map(),
+    ceilings: [],
+    colliders: [],
+    ground: [],
+    box: new Box3(),
+    baked: 0,
+    sky: takeSky(root),
+  };
   const visit = (o: Object3D, kind: string | undefined, level: string | undefined) => {
     const k = (o.userData.plinth_kind as string | undefined) ?? kind;
     const lv = (o.userData.plinth_level as string | undefined) ?? level;
@@ -32,6 +60,7 @@ export function indexModel(root: Object3D): ModelIndex {
     if (o.userData.plinth_kind === "ceiling") idx.ceilings.push(o);
     if (o.userData.plinth_kind && SOLID.has(o.userData.plinth_kind)) idx.colliders.push(o);
     if (o.userData.plinth_kind && GROUND.has(o.userData.plinth_kind)) idx.ground.push(o);
+    if (o instanceof Mesh && k === "furniture") idx.colliders.push(furnitureProxy(o));
     if (o instanceof Mesh) {
       o.userData.kind = k;
       o.userData.level = lv;
@@ -51,9 +80,54 @@ export function indexModel(root: Object3D): ModelIndex {
     }
     for (const c of o.children) visit(c, k, lv);
   };
+  root.updateMatrixWorld(true);
   visit(root, undefined, undefined);
   idx.box.setFromObject(root);
   return idx;
+}
+
+/**
+ * Furniture is bumped into as its bounding box, not its triangles: scanned pieces
+ * run to thousands of triangles each, and walking casts rays every frame. The box
+ * lives outside the scene (it is never drawn) and follows its piece's visibility
+ * through `userData.proxyOf`.
+ */
+function furnitureProxy(o: Mesh): Mesh {
+  const box = new Box3().setFromObject(o);
+  const size = box.getSize(new Vector3());
+  const proxy = new Mesh(new BoxGeometry(Math.max(size.x, 1e-3), Math.max(size.y, 1e-3), Math.max(size.z, 1e-3)));
+  box.getCenter(proxy.position);
+  proxy.updateMatrixWorld(true);
+  proxy.userData.proxyOf = o;
+  proxy.userData.kind = "furniture";
+  return proxy;
+}
+
+/**
+ * The builder carries the background panorama as the texture of a tiny hidden mesh
+ * tagged `plinth_kind: "sky"`, so every way of serving the glb brings it along. Take
+ * it out of the scene (it is not part of the building) and return its texture.
+ * The image is stored for an unflipped upload, which is how glTF textures load.
+ */
+export function takeSky(root: Object3D): SkyInfo | null {
+  const found: Mesh[] = [];
+  root.traverse((o) => {
+    if (o instanceof Mesh && o.userData.plinth_kind === "sky") found.push(o);
+  });
+  let info: SkyInfo | null = null;
+  for (const m of found) {
+    const mat = (Array.isArray(m.material) ? m.material[0] : m.material) as Material & { map?: Texture | null };
+    if (!info && mat?.map) {
+      const t = mat.map.clone();
+      t.mapping = EquirectangularReflectionMapping;
+      t.colorSpace = SRGBColorSpace;
+      t.flipY = false;
+      t.needsUpdate = true;
+      info = { texture: t, rotation: Number(m.userData.plinth_sky_rotation ?? 0) };
+    }
+    m.removeFromParent();
+  }
+  return info;
 }
 
 /** Show the chosen level and everything below it; hide what is above, like lifting the roof off. */

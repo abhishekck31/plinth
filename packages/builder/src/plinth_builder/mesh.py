@@ -58,17 +58,24 @@ class MeshBatch:
     faces: list[tuple[int, ...]] = field(default_factory=list)
     face_mats: list[str] = field(default_factory=list)
     smooth: list[bool] = field(default_factory=list)
+    islands: list[int] = field(default_factory=list)  # faces of one closed primitive share an id; -1 = none
+    _island: int = -1
 
     def __len__(self) -> int:
         return len(self.faces)
 
     # ----------------------------------------------------------- primitives
-    def face(self, pts: Sequence[Vec3], mat: str, smooth: bool = False) -> None:
+    def face(self, pts: Sequence[Vec3], mat: str, smooth: bool = False, island: int = -1) -> None:
         base = len(self.verts)
         self.verts.extend(pts)
         self.faces.append(tuple(range(base, base + len(pts))))
         self.face_mats.append(mat)
         self.smooth.append(smooth)
+        self.islands.append(island)
+
+    def _next_island(self) -> int:
+        self._island += 1
+        return self._island
 
     def box(
         self,
@@ -100,10 +107,11 @@ class MeshBatch:
             "a+": (1, 2, 6, 5),
         }
         skip = set(skip)
+        isl = self._next_island() if not skip else -1
         for key, q in quads.items():
             if key in skip:
                 continue
-            self.face([c[i] for i in q], mats[key])
+            self.face([c[i] for i in q], mats[key], island=isl)
 
     def abox(self, x0: float, x1: float, y0: float, y1: float, z0: float, z1: float, mat: str | dict[str, str]) -> None:
         """Axis-aligned box in plan coordinates (y down the page)."""
@@ -163,13 +171,14 @@ class MeshBatch:
             ca_, sa_ = math.cos(t), math.sin(t)
             ring0.append(frame.point(ca + ca_ * r0 * sx, cb + sa_ * r0 * sy, z0))
             ring1.append(frame.point(ca + ca_ * r1 * sx, cb + sa_ * r1 * sy, z1))
+        isl = self._next_island() if cap_top and cap_bottom else -1
         for i in range(seg):
             j = (i + 1) % seg
-            self.face([ring0[i], ring0[j], ring1[j], ring1[i]], mat, smooth=True)
+            self.face([ring0[i], ring0[j], ring1[j], ring1[i]], mat, smooth=True, island=isl)
         if cap_top and r1 > 1e-6:
-            self.face(ring1, mat)
+            self.face(ring1, mat, island=isl)
         if cap_bottom and r0 > 1e-6:
-            self.face(ring0[::-1], mat)
+            self.face(ring0[::-1], mat, island=isl)
 
 
 def _signed_area(pts: Sequence[Vec2]) -> float:

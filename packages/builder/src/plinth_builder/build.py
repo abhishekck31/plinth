@@ -29,7 +29,9 @@ from plinth_planspec.models import Level, RoomType
 
 from . import __version__
 from .architecture import LevelBatches, build_ceiling, build_columns, build_floor, build_stair, build_walls
+from .details import build_details, downlights, draw_downlights
 from .furniture import catalog
+from .furniture.kit import Kit
 from .furniture.layout import furnish
 from .mesh import MeshBatch
 from .palette import palette_for
@@ -43,6 +45,8 @@ class BuildOptions:
     furniture: bool = True
     draco: bool = False
     texture_size: int = 512
+    photo_assets: bool = True  # use the photographed CC0 kit when its files are present
+    details: bool = True  # skirting, curtains, switches and downlights
     preset: str | None = None  # overrides plan.style.preset
     lighting: str = "baked"  # "baked" (Cycles lightmaps on the CPU) or "live" (viewer lights only)
     quality: str = "standard"  # bake quality: draft, standard, high
@@ -88,11 +92,13 @@ def build(
     textures = generate(pal, opts.texture_size)
 
     scene.reset()
-    mats = scene.Materials(pal, textures)
+    mats = scene.Materials(pal, textures, photo_size=opts.texture_size, photo=opts.photo_assets)
+    kit = Kit(opts.texture_size) if opts.photo_assets else None
     root = scene.new_empty("Plinth", extras={"plinth_kind": "root", "plinth_version": __version__})
 
     groups: dict[str, list[Any]] = {}
     room_lights: list[Any] = []
+    fixtures: list[tuple[float, float, float]] = []
     rooms_out: list[dict[str, Any]] = []
     levels_out: list[dict[str, Any]] = []
     furniture_count = 0
@@ -121,11 +127,17 @@ def build(
             covered = _covered(r.polygon, lv, above)
             if r.ceiling and not (outdoor and not covered):
                 build_ceiling(r, height, slab, roof=not covered, batch=ceilings)
+        trims = MeshBatch(f"{lv.id}.details")
+        if opts.details:
+            build_details(lv, OUTDOOR, height, trims)
+            spots = downlights(lv, OUTDOOR)
+            draw_downlights(spots, height, ceilings)
+            fixtures += [(x, -y, lv.elevation + height - 0.012) for (x, y), _r in spots]
 
         made: list[Any] = []
         for key, batch in (
             ("walls", lb.walls), ("frames", lb.frames), ("glass", lb.glass), ("doors", lb.doors),
-            ("columns", lb.columns), ("stairs", lb.stairs), ("floors", floors),
+            ("columns", lb.columns), ("stairs", lb.stairs), ("floors", floors), ("details", trims),
         ):  # fmt: skip
             made.append(scene.batch_to_object(batch, mats, lvl_obj, {**tag, "plinth_kind": key}))
         made.append(scene.batch_to_object(ceilings, mats, lvl_obj, {**tag, "plinth_kind": "ceiling"}))
@@ -136,20 +148,22 @@ def build(
         if opts.furniture:
             for r in lv.rooms:
                 fb = MeshBatch(f"F:{r.id}")
-                items = r.furniture
-                if items is not None:
-                    for f in items:
-                        if catalog.place(fb, f.type, f.position, f.rotation, f.size, f.variant):
-                            furniture_count += 1
-                        else:
-                            warnings.append(f"unknown_furniture: '{f.type}' in room {r.id} was skipped")
-                else:
-                    for p in furnish(r, lv):
-                        if catalog.place(fb, p.kind, p.position, p.rotation, p.size, p.variant):
-                            furniture_count += 1
-                made.append(
-                    scene.batch_to_object(fb, mats, lvl_obj, {**tag, "plinth_kind": "furniture", "plinth_room": r.id})
+                ftag = {**tag, "plinth_kind": "furniture", "plinth_room": r.id}
+                wanted = (
+                    [(f.type, f.position, f.rotation, f.size, f.variant) for f in r.furniture]
+                    if r.furniture is not None
+                    else [(p.kind, p.position, p.rotation, p.size, p.variant) for p in furnish(r, lv)]
                 )
+                for kind, pos, rot, size, variant in wanted:
+                    objs = kit.place(fb, kind, pos, rot, size, variant, lvl_obj, ftag, height) if kit else None
+                    if objs is not None:
+                        made.extend(objs)
+                        furniture_count += 1
+                    elif catalog.place(fb, kind, pos, rot, size, variant):
+                        furniture_count += 1
+                    elif r.furniture is not None:
+                        warnings.append(f"unknown_furniture: '{kind}' in room {r.id} was skipped")
+                made.append(scene.batch_to_object(fb, mats, lvl_obj, ftag, rounding=scene.EDGE_RADIUS))
         groups[lv.id] = [o for o in made if o is not None and o.get("plinth_kind") != "glass"]
 
         for r in lv.rooms:
@@ -188,7 +202,13 @@ def build(
         from . import lighting
 
         bake_say = lambda msg, f: say(msg, 0.3 + 0.5 * f)  # noqa: E731
-        baked = lighting.bake(groups, room_lights, opts.quality, opts.sun, bake_say)
+        baked = lighting.bake(groups, room_lights, opts.quality, opts.sun, bake_say, fixtures=fixtures)
+
+    sky_obj = None
+    if opts.photo_assets:
+        from . import sky
+
+        sky_obj = sky.view_object(opts.sun[0], root)
 
     say("export", 0.85)
     draco = opts.draco and scene.draco_available()
@@ -235,6 +255,7 @@ def build(
             for st in lv.stairs
         ],
         "lighting": lighting_out,
+        "assets": _asset_credits(opts, sky_obj is not None),
         "stats": {
             "triangles": tris,
             "furniture_items": furniture_count,
@@ -248,6 +269,22 @@ def build(
     scene.dump_json(man, manifest)
     say("done", 1.0)
     return BuildResult(glb, man, manifest, warnings)
+
+
+def _asset_credits(opts: BuildOptions, has_sky: bool) -> dict[str, Any]:
+    """Which photographed CC0 assets went into the model, with their authors."""
+    from . import assets
+
+    used = (
+        opts.photo_assets
+        and assets.enabled()
+        and any(assets.texture(name) is not None for name in assets.lock().get("textures", {}))
+    )
+    return {
+        "photo": bool(used),
+        "sky": "green_point_park" if has_sky else None,
+        "credits": assets.credits() if used else [],
+    }
 
 
 def _room_light(r: Any, lv: Level, height: float) -> Any:

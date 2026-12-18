@@ -21,3 +21,4 @@ dump.rdb
 apps/web/public/demo/
 _site/
 site-models/
+assets/cache/

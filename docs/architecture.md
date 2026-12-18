@@ -47,15 +47,26 @@
 - `scene.py` assembles one object per (level, kind, material) with glTF `extras` (`plinth_kind`,
   `plinth_level`, `plinth_room`), and `build.py` exports a single `.glb` plus a manifest: levels
   with elevations, rooms with label points and areas, stairs, bounds and a walk-mode spawn point.
-- Textures are small tileable images generated in code, so the repo ships no binary assets.
+- Materials come from a photographed CC0 kit when it is present: Poly Haven textures (colour,
+  normal, roughness) for floors, walls, wood, stone and fabric, scanned furniture models for living
+  rooms, bedrooms and studies, and one sky panorama. `assets/assets.lock.json` pins every file by
+  size and SHA-256, `scripts/fetch_assets.py` downloads them into `assets/cache/` (CI and the API
+  image do this), and `assets.py` finds them. Textures are tinted to the palette colour, so a finish
+  keeps its colour while gaining real grain; models are fitted to the slot the layout gives them
+  and decimated to a fixed triangle budget. Without the kit (or with `PLINTH_NO_ASSETS=1`) the
+  builder uses small tileable textures generated in code and the parametric furniture, as before.
+- `details.py` adds what every real room has: skirting on indoor wall faces (cut at doors),
+  curtain rods and pleated curtains at windows and sliding doors, a switch plate on the latch side
+  of each door, and a grid of ceiling downlights. Edges get a small bevel so they catch the light.
 - `lighting.py` bakes the light. Each floor's surfaces (and the site) are welded into one temporary
   mesh, unwrapped into a single lightmap atlas, and Cycles renders a CPU `DIFFUSE` bake (direct and
-  indirect) from a fixed sun and sky. The result is denoised with OpenImageDenoise, the empty texels
+  indirect) from a fixed sun and the sky panorama (clamped so the sun disc doesn't double the
+  sun lamp), with a soft spot light at every downlight. The result is denoised with OpenImageDenoise, the empty texels
   are filled push-pull so seams don't bleed, and each atlas is stored as an sRGB JPEG with a scale
   factor. `glb.py` writes the atlases into the `.glb` and tags every lit node with
   `extras.plinth_lightmap` and `plinth_lightmap_scale`; lit meshes carry a second UV set
-  (`TEXCOORD_1`). Quality presets trade time for noise: draft (~15 s for the sample duplex),
-  standard (~45 s), high (a few minutes). `--lighting live` skips the bake.
+  (`TEXCOORD_1`). Quality presets trade time for noise: draft (~45 s for the sample duplex with the
+  photographed kit, ~15 s without), standard (~2 min), high (several minutes). `--lighting live` skips the bake.
 - The manifest's `lighting` block records the mode, quality, sun and a suggested exposure, so every
   viewer shows a build the same way.
 

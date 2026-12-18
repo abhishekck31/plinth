@@ -30,6 +30,10 @@ jobs:
       - name: Install
         run: |
           pip install -e packages/planspec -e "packages/builder[blender]" -e packages/importer -e "apps/api[test]" ruff mypy pytest
+      - name: Photographed CC0 assets (pinned by hash in assets/assets.lock.json)
+        uses: actions/cache@v4
+        with: { path: assets/cache, key: "assets-${{ hashFiles('assets/assets.lock.json') }}" }
+      - run: python3 scripts/fetch_assets.py
       - name: Ruff
         run: ruff check . && ruff format --check .
       - name: Mypy
