@@ -35,7 +35,7 @@ export interface SkyInfo {
 }
 
 // Stairs are walked on, not bumped into, so they are ground only.
-const SOLID = new Set(["walls", "doors", "glass", "frames", "columns"]);
+const SOLID = new Set(["walls", "doors", "glass", "frames", "columns", "boundary"]);
 const GROUND = new Set(["floors", "stairs", "site"]);
 
 /**

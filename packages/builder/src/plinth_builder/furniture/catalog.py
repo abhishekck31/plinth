@@ -159,7 +159,8 @@ def wardrobe(it: Item, w: float, d: float, h: float, variant: str | None) -> Non
 def dresser(it: Item, w: float, d: float, h: float, variant: str | None) -> None:
     it.box(-w / 2, w / 2, -d / 2, d / 2, 0.1, h, "wood_light")
     it.box(-w / 2 + 0.05, w / 2 - 0.05, -d / 2, d / 2 - 0.03, 0.0, 0.1, "metal_dark")
-    it.box(-0.35, 0.35, -d / 2, -d / 2 + 0.02, h + 0.25, h + 1.05, "mirror")
+    if variant != "no_mirror":  # set where the dresser stands under a window
+        it.box(-0.35, 0.35, -d / 2, -d / 2 + 0.02, h + 0.25, h + 1.05, "mirror")
 
 
 # ---------------------------------------------------------------- living
@@ -399,7 +400,8 @@ def vanity(it: Item, w: float, d: float, h: float, variant: str | None) -> None:
     it.box(-hw, hw, -hd, hd + 0.01, h - 0.04, h, "counter")
     it.cyl(0.0, 0.03, h, h + 0.12, 0.2, "ceramic", r1=0.21, seg=16, sy=0.8)
     it.cyl(0.0, -hd + 0.07, h, h + 0.25, 0.015, "appliance", seg=8)
-    it.box(-hw + 0.05, hw - 0.05, -hd, -hd + 0.02, h + 0.35, h + 1.05, "mirror")
+    if variant != "no_mirror":  # set where the vanity stands under a window
+        it.box(-hw + 0.05, hw - 0.05, -hd, -hd + 0.02, h + 0.35, h + 1.05, "mirror")
 
 
 @register("shower", (0.9, 0.9, 2.0))

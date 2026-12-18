@@ -108,6 +108,27 @@
     }
    }
   },
+  "forest_leaves_03": {
+   "authors": "Dimitrios Savva, Rob Tuytel",
+   "page": "https://polyhaven.com/a/forest_leaves_03",
+   "files": {
+    "arm": {
+     "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-textures-ground-and-terrain-2/55bd14aa239c929c780783d4d0209498db53572c/forest_leaves_03/1k/forest_leaves_03_arm_1k.jpg",
+     "bytes": 1044455,
+     "sha256": "6e712345b46d7642f11f83dfd71b61dd810dc217300e0e5ef1d3862aff38856a"
+    },
+    "diff": {
+     "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-textures-ground-and-terrain-2/55bd14aa239c929c780783d4d0209498db53572c/forest_leaves_03/1k/forest_leaves_03_diff_1k.jpg",
+     "bytes": 1000751,
+     "sha256": "9e6604b5958dfa46a6353a8358774e0d35dc0b8dd4c926570eef3134d7d9d92c"
+    },
+    "nor_gl": {
+     "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-textures-ground-and-terrain-2/55bd14aa239c929c780783d4d0209498db53572c/forest_leaves_03/1k/forest_leaves_03_nor_gl_1k.jpg",
+     "bytes": 1404719,
+     "sha256": "b3055048b1f1ef26cd2b42ce7abea1e17f875e8fd31e449fe132546ab102f9d9"
+    }
+   }
+  },
   "granite_tile_04": {
    "authors": "Amal Kumar",
    "page": "https://polyhaven.com/a/granite_tile_04",
@@ -168,6 +189,27 @@
      "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-textures-ceramic/382076081c566400f685327f9fe92f6f1b09d0d8/interior_tiles/1k/interior_tiles_nor_gl_1k.jpg",
      "bytes": 414639,
      "sha256": "fdfb9fe192d438176508290fe873e181d88c5e6444a43bbab2ec156c9a78aa33"
+    }
+   }
+  },
+  "leafy_grass": {
+   "authors": "Charlotte Baglioni",
+   "page": "https://polyhaven.com/a/leafy_grass",
+   "files": {
+    "arm": {
+     "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-textures-ground-and-terrain-3/146ba9af3cfc0a3be8846abffc77104e1081dea6/leafy_grass/1k/leafy_grass_arm_1k.jpg",
+     "bytes": 1010081,
+     "sha256": "95432451cb2693794459fe7ea339ea9ffdb5959c40373740f80a4aa1703f089d"
+    },
+    "diff": {
+     "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-textures-ground-and-terrain-3/146ba9af3cfc0a3be8846abffc77104e1081dea6/leafy_grass/1k/leafy_grass_diff_1k.jpg",
+     "bytes": 1195394,
+     "sha256": "cfa40bc9d9417d1852db8753a8d5917f110c40101179f63543c382e39bc05e4a"
+    },
+    "nor_gl": {
+     "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-textures-ground-and-terrain-3/146ba9af3cfc0a3be8846abffc77104e1081dea6/leafy_grass/1k/leafy_grass_nor_gl_1k.jpg",
+     "bytes": 1466049,
+     "sha256": "832328216adc0a7e1f70a31d5ee48c9ab7f2152d83816122736cf42ac4b2ebd6"
     }
    }
   },
@@ -252,6 +294,27 @@
      "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-textures-wood-2/a6394e320168c8dc6dd5b69386483dc3645e7da5/oak_wood_planks/1k/oak_wood_planks_nor_gl_1k.jpg",
      "bytes": 392213,
      "sha256": "b4272cb2818f8f33f2620a2dc093c962f34920e9d485a4e132eb6d69de1ba950"
+    }
+   }
+  },
+  "painted_plaster_wall": {
+   "authors": "Amal Kumar",
+   "page": "https://polyhaven.com/a/painted_plaster_wall",
+   "files": {
+    "arm": {
+     "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-textures-concrete-2/649af73ea794f276f17806c7ba4a4cd8b3021fe4/painted_plaster_wall/1k/painted_plaster_wall_arm_1k.jpg",
+     "bytes": 511105,
+     "sha256": "2f13ed444e3e8f13087bca0890969d30795ed074bcfb11737d1ad6f5f0b53992"
+    },
+    "diff": {
+     "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-textures-concrete-2/649af73ea794f276f17806c7ba4a4cd8b3021fe4/painted_plaster_wall/1k/painted_plaster_wall_diff_1k.jpg",
+     "bytes": 686726,
+     "sha256": "440310f05af089f2c93353167573403cbc3f805948203237b5d26431eeb9e19c"
+    },
+    "nor_gl": {
+     "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-textures-concrete-2/649af73ea794f276f17806c7ba4a4cd8b3021fe4/painted_plaster_wall/1k/painted_plaster_wall_nor_gl_1k.jpg",
+     "bytes": 900461,
+     "sha256": "8eb01647d126eb5341e2c325821ad48c8ca11349dbef53447c95422c5d91cc9d"
     }
    }
   },
@@ -893,6 +956,258 @@
      "bytes": 581558,
      "sha256": "52aac88c18bf42c369aad9b2b5e41dbe58b015ca2fac7ff6ed4cb21147cb49c8",
      "path": "textures/calathea_orbifolia_01_nor_gl_1k.jpg"
+    }
+   }
+  },
+  "dining_table": {
+   "authors": "Aron \u0141yczek",
+   "page": "https://polyhaven.com/a/dining_table",
+   "files": {
+    "bin": {
+     "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-furniture/fd6b632966e74fc85721a912077fdd70d070fc04/dining_table/1k/dining_table.bin",
+     "bytes": 30992,
+     "sha256": "63a493a0bf2eeea4ecc94e5e4cb90c7780fd6cb79e82feed1d3db89ed2b63305",
+     "path": "dining_table.bin"
+    },
+    "gltf": {
+     "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-furniture/fd6b632966e74fc85721a912077fdd70d070fc04/dining_table/1k/dining_table_1k.gltf",
+     "bytes": 4165,
+     "sha256": "6af2b850b0524d364b4c89869c6c70112b8d340317a256cf35fbe739040654c7",
+     "path": "dining_table_1k.gltf"
+    },
+    "arm": {
+     "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-furniture/fd6b632966e74fc85721a912077fdd70d070fc04/dining_table/1k/textures/dining_table_arm_1k.jpg",
+     "bytes": 689497,
+     "sha256": "f50a5105bb4c25985c726b1fa65b04bbfc5972794d08a970bd1a97c435159ad4",
+     "path": "textures/dining_table_arm_1k.jpg"
+    },
+    "diff": {
+     "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-furniture/fd6b632966e74fc85721a912077fdd70d070fc04/dining_table/1k/textures/dining_table_diff_1k.jpg",
+     "bytes": 852259,
+     "sha256": "af239dc33b8444c5d9ca653d502ee1a1f0bac1845a7a522a00eae6c3a0d62b97",
+     "path": "textures/dining_table_diff_1k.jpg"
+    },
+    "nor_gl": {
+     "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-furniture/fd6b632966e74fc85721a912077fdd70d070fc04/dining_table/1k/textures/dining_table_nor_gl_1k.jpg",
+     "bytes": 707020,
+     "sha256": "156d4bd665864b806973290c1c702dda3fc80736c91623311992f2ca2e773d84",
+     "path": "textures/dining_table_nor_gl_1k.jpg"
+    }
+   }
+  },
+  "wooden_cutting_board": {
+   "authors": "Kuutti Siitonen",
+   "page": "https://polyhaven.com/a/wooden_cutting_board",
+   "files": {
+    "arm": {
+     "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-food-and-kitchen/33cd0a1a44cb29ec77ebee0b752dbea59383dbcc/wooden_cutting_board/1k/textures/wooden_cutting_board_arm_1k.jpg",
+     "bytes": 401619,
+     "sha256": "f35dec51ff94e279a9d43a4ee64b75235cc3d6701107ae22a1eea797e3d236d3",
+     "path": "textures/wooden_cutting_board_arm_1k.jpg"
+    },
+    "diff": {
+     "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-food-and-kitchen/33cd0a1a44cb29ec77ebee0b752dbea59383dbcc/wooden_cutting_board/1k/textures/wooden_cutting_board_diff_1k.jpg",
+     "bytes": 788732,
+     "sha256": "79274fb86cc7f62363e4448b4597f06933d640a79c746ff6f823d2e4e27ad143",
+     "path": "textures/wooden_cutting_board_diff_1k.jpg"
+    },
+    "nor_gl": {
+     "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-food-and-kitchen/33cd0a1a44cb29ec77ebee0b752dbea59383dbcc/wooden_cutting_board/1k/textures/wooden_cutting_board_nor_gl_1k.jpg",
+     "bytes": 677881,
+     "sha256": "b123d7ca0d0be01a31686240c925e85a1d2499172586f119482924b06b0b0c93",
+     "path": "textures/wooden_cutting_board_nor_gl_1k.jpg"
+    },
+    "bin": {
+     "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-food-and-kitchen/33cd0a1a44cb29ec77ebee0b752dbea59383dbcc/wooden_cutting_board/1k/wooden_cutting_board.bin",
+     "bytes": 94688,
+     "sha256": "d7fa7549afcae99eb4739dfb13039f1e56f03327c2936cb021bfd05c3afad839",
+     "path": "wooden_cutting_board.bin"
+    },
+    "gltf": {
+     "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-food-and-kitchen/33cd0a1a44cb29ec77ebee0b752dbea59383dbcc/wooden_cutting_board/1k/wooden_cutting_board_1k.gltf",
+     "bytes": 2852,
+     "sha256": "89fa89f6987c5087c0c7a8ac8ccbe451cfa8976ae46377d83a423e658cff9de4",
+     "path": "wooden_cutting_board_1k.gltf"
+    }
+   }
+  },
+  "ceramic_pot": {
+   "authors": "Aron \u0141yczek",
+   "page": "https://polyhaven.com/a/ceramic_pot",
+   "files": {
+    "bin": {
+     "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-food-and-kitchen/33cd0a1a44cb29ec77ebee0b752dbea59383dbcc/ceramic_pot/1k/ceramic_pot.bin",
+     "bytes": 87952,
+     "sha256": "f47636aa57f9a258c0ae6874763b9fe5dc87943ea932367e9d5526cdf914ff04",
+     "path": "ceramic_pot.bin"
+    },
+    "gltf": {
+     "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-food-and-kitchen/33cd0a1a44cb29ec77ebee0b752dbea59383dbcc/ceramic_pot/1k/ceramic_pot_1k.gltf",
+     "bytes": 2990,
+     "sha256": "7d8c28f171f701a422341c82322d439ea5041a6edd4443a85e3c8f88ce12ab0e",
+     "path": "ceramic_pot_1k.gltf"
+    },
+    "arm": {
+     "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-food-and-kitchen/33cd0a1a44cb29ec77ebee0b752dbea59383dbcc/ceramic_pot/1k/textures/ceramic_pot_arm_1k.jpg",
+     "bytes": 633246,
+     "sha256": "b688549e4defe29de262ccba81278360cd2f42037a40b70f8f4693a96c14bc45",
+     "path": "textures/ceramic_pot_arm_1k.jpg"
+    },
+    "diff": {
+     "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-food-and-kitchen/33cd0a1a44cb29ec77ebee0b752dbea59383dbcc/ceramic_pot/1k/textures/ceramic_pot_diff_1k.jpg",
+     "bytes": 664480,
+     "sha256": "583e49e8be2ba460700f2dcd6466ab347f5285ccc651dd9054b59ef6a78d812b",
+     "path": "textures/ceramic_pot_diff_1k.jpg"
+    },
+    "nor_gl": {
+     "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-food-and-kitchen/33cd0a1a44cb29ec77ebee0b752dbea59383dbcc/ceramic_pot/1k/textures/ceramic_pot_nor_gl_1k.jpg",
+     "bytes": 252874,
+     "sha256": "2102b4345882c9648de7ee3b3e547bf7a2a3c9fd35db0ded322df60df16a5c57",
+     "path": "textures/ceramic_pot_nor_gl_1k.jpg"
+    }
+   }
+  },
+  "jug_01": {
+   "authors": "Kuutti Siitonen",
+   "page": "https://polyhaven.com/a/jug_01",
+   "files": {
+    "bin": {
+     "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-food-and-kitchen/33cd0a1a44cb29ec77ebee0b752dbea59383dbcc/jug_01/1k/jug_01.bin",
+     "bytes": 137084,
+     "sha256": "2dd3772547ae41cc7beeaa5f002e741cfe2c014ed4717731c5076810154bedb9",
+     "path": "jug_01.bin"
+    },
+    "gltf": {
+     "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-food-and-kitchen/33cd0a1a44cb29ec77ebee0b752dbea59383dbcc/jug_01/1k/jug_01_1k.gltf",
+     "bytes": 2612,
+     "sha256": "87dc40eb3e45b0185699f18cf5988b81fe5b1a01f0cf76c1daa93774878d7e44",
+     "path": "jug_01_1k.gltf"
+    },
+    "arm": {
+     "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-food-and-kitchen/33cd0a1a44cb29ec77ebee0b752dbea59383dbcc/jug_01/1k/textures/jug_01_arm_1k.jpg",
+     "bytes": 578188,
+     "sha256": "ca3559de912341bf0661ea89d2b33c8b804344124e1f0ba65f1d34cd2859f947",
+     "path": "textures/jug_01_arm_1k.jpg"
+    },
+    "diff": {
+     "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-food-and-kitchen/33cd0a1a44cb29ec77ebee0b752dbea59383dbcc/jug_01/1k/textures/jug_01_diff_1k.jpg",
+     "bytes": 423757,
+     "sha256": "c716b455f46c1fa06745383f4237bb587a196c919e0af8b19fe207db192b74e4",
+     "path": "textures/jug_01_diff_1k.jpg"
+    },
+    "nor_gl": {
+     "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-food-and-kitchen/33cd0a1a44cb29ec77ebee0b752dbea59383dbcc/jug_01/1k/textures/jug_01_nor_gl_1k.jpg",
+     "bytes": 86094,
+     "sha256": "f06aef6c2cbb434beee5323ce28b30c9f03bbc72bc1bfe291f6a2db926e027d7",
+     "path": "textures/jug_01_nor_gl_1k.jpg"
+    }
+   }
+  },
+  "wooden_bowl_01": {
+   "authors": "Oliver Harries",
+   "page": "https://polyhaven.com/a/wooden_bowl_01",
+   "files": {
+    "arm": {
+     "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-food-and-kitchen/33cd0a1a44cb29ec77ebee0b752dbea59383dbcc/wooden_bowl_01/1k/textures/wooden_bowl_01_arm_1k.jpg",
+     "bytes": 451613,
+     "sha256": "206e84e320ebc4eb538a1509d3a59cfce5feb96596f7cae3700382d1a0790c81",
+     "path": "textures/wooden_bowl_01_arm_1k.jpg"
+    },
+    "diff": {
+     "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-food-and-kitchen/33cd0a1a44cb29ec77ebee0b752dbea59383dbcc/wooden_bowl_01/1k/textures/wooden_bowl_01_diff_1k.jpg",
+     "bytes": 450565,
+     "sha256": "7c33269d85411cf905d5bb53d95bd148c174b26a3cfb86ee58a26735123098b1",
+     "path": "textures/wooden_bowl_01_diff_1k.jpg"
+    },
+    "nor_gl": {
+     "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-food-and-kitchen/33cd0a1a44cb29ec77ebee0b752dbea59383dbcc/wooden_bowl_01/1k/textures/wooden_bowl_01_nor_gl_1k.jpg",
+     "bytes": 597196,
+     "sha256": "f25955450f21c80e8db34b4621ceec3778199f73c8d5c3350367640cac8cc214",
+     "path": "textures/wooden_bowl_01_nor_gl_1k.jpg"
+    },
+    "bin": {
+     "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-food-and-kitchen/33cd0a1a44cb29ec77ebee0b752dbea59383dbcc/wooden_bowl_01/1k/wooden_bowl_01.bin",
+     "bytes": 321052,
+     "sha256": "2659e19ea140aed29edca6761b6ee117e0a488ac14cd32c30fd0f1116f645761",
+     "path": "wooden_bowl_01.bin"
+    },
+    "gltf": {
+     "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-food-and-kitchen/33cd0a1a44cb29ec77ebee0b752dbea59383dbcc/wooden_bowl_01/1k/wooden_bowl_01_1k.gltf",
+     "bytes": 2811,
+     "sha256": "7fe0d6aa4b58e1b9bfc704a8142f4f23f651640c5701b26037fbee3c01613c3b",
+     "path": "wooden_bowl_01_1k.gltf"
+    }
+   }
+  },
+  "food_apple_01": {
+   "authors": "Oliver Harries",
+   "page": "https://polyhaven.com/a/food_apple_01",
+   "files": {
+    "bin": {
+     "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-food-and-kitchen/33cd0a1a44cb29ec77ebee0b752dbea59383dbcc/food_apple_01/1k/food_apple_01.bin",
+     "bytes": 170680,
+     "sha256": "f14ff9647fdd9f5a59ef325f94154e91f1f14cc2563cd3fb572c4fe9ce5756ca",
+     "path": "food_apple_01.bin"
+    },
+    "gltf": {
+     "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-food-and-kitchen/33cd0a1a44cb29ec77ebee0b752dbea59383dbcc/food_apple_01/1k/food_apple_01_1k.gltf",
+     "bytes": 2705,
+     "sha256": "6a7dc1cda1271c8b08e36e2b9fd44371b7149cca6262c71bc36d971cdac4325f",
+     "path": "food_apple_01_1k.gltf"
+    },
+    "diff": {
+     "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-food-and-kitchen/33cd0a1a44cb29ec77ebee0b752dbea59383dbcc/food_apple_01/1k/textures/food_apple_01_diff_1k.jpg",
+     "bytes": 183791,
+     "sha256": "b7fc17cfb5013958167bbc089ea4d1c193fb1c61ea4f3c974a9894ed9ba82e8a",
+     "path": "textures/food_apple_01_diff_1k.jpg"
+    },
+    "nor_gl": {
+     "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-food-and-kitchen/33cd0a1a44cb29ec77ebee0b752dbea59383dbcc/food_apple_01/1k/textures/food_apple_01_nor_gl_1k.jpg",
+     "bytes": 63513,
+     "sha256": "c81b1e51ce7e789b65bfde2f046dcb5ba5773b5c6be3e572313be0600c51721b",
+     "path": "textures/food_apple_01_nor_gl_1k.jpg"
+    },
+    "rough": {
+     "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-food-and-kitchen/33cd0a1a44cb29ec77ebee0b752dbea59383dbcc/food_apple_01/1k/textures/food_apple_01_rough_1k.jpg",
+     "bytes": 53123,
+     "sha256": "2e5a503af38df7b570b0e81cc9563125f0913b466e01140d4e24ea5ebdbec587",
+     "path": "textures/food_apple_01_rough_1k.jpg"
+    }
+   }
+  },
+  "vintage_electric_kettle": {
+   "authors": "SV Garip",
+   "page": "https://polyhaven.com/a/vintage_electric_kettle",
+   "files": {
+    "arm": {
+     "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-electronics-and-appliances/95bfc12e621076280c23c01a852cec6b6af43b9e/vintage_electric_kettle/1k/textures/vintage_electric_kettle_arm_1k.jpg",
+     "bytes": 756927,
+     "sha256": "ff683e24348d6319edf7bd5a14659a846d3008ae614bf966d4db23fc156b5e0c",
+     "path": "textures/vintage_electric_kettle_arm_1k.jpg"
+    },
+    "diff": {
+     "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-electronics-and-appliances/95bfc12e621076280c23c01a852cec6b6af43b9e/vintage_electric_kettle/1k/textures/vintage_electric_kettle_diff_1k.jpg",
+     "bytes": 584337,
+     "sha256": "eee3052a610f24055f7b25749cfaf64016a5621afcff931fe513ab62c0a829f3",
+     "path": "textures/vintage_electric_kettle_diff_1k.jpg"
+    },
+    "nor_gl": {
+     "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-electronics-and-appliances/95bfc12e621076280c23c01a852cec6b6af43b9e/vintage_electric_kettle/1k/textures/vintage_electric_kettle_nor_gl_1k.jpg",
+     "bytes": 624432,
+     "sha256": "7723e22b77b73c6cc20d2593849d56cc64ee5c8e54bacf3bf8b2f4dd4f2ffaf0",
+     "path": "textures/vintage_electric_kettle_nor_gl_1k.jpg"
+    },
+    "bin": {
+     "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-electronics-and-appliances/95bfc12e621076280c23c01a852cec6b6af43b9e/vintage_electric_kettle/1k/vintage_electric_kettle.bin",
+     "bytes": 416612,
+     "sha256": "6be39ebc1893feaef3aa05bec6d2bf069af65fec0c1500422aaedf14357dab59",
+     "path": "vintage_electric_kettle.bin"
+    },
+    "gltf": {
+     "url": "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-models-electronics-and-appliances/95bfc12e621076280c23c01a852cec6b6af43b9e/vintage_electric_kettle/1k/vintage_electric_kettle_1k.gltf",
+     "bytes": 4801,
+     "sha256": "c03d2ef0e9f46eb06a1ccef6ff78d7baf83e76808e31d7016505e3ee0a416859",
+     "path": "vintage_electric_kettle_1k.gltf"
     }
    }
   }

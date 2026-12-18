@@ -13,6 +13,7 @@ Scene layout in the exported glTF (three.js reads custom props as
         ceilings                plinth_kind=ceiling (the viewer hides these outside walk mode)
         F:<room id>             plinth_kind=furniture, plinth_room=<id>
       site                      plinth_kind=site
+      boundary                  plinth_kind=boundary (compound wall and hedges at the plot edge)
 """
 
 from __future__ import annotations
@@ -27,7 +28,7 @@ from plinth_planspec import Plan, resolve, validate
 from plinth_planspec import geometry as g
 from plinth_planspec.models import Level, RoomType
 
-from . import __version__
+from . import __version__, grounds
 from .architecture import LevelBatches, build_ceiling, build_columns, build_floor, build_stair, build_walls
 from .details import build_details, downlights, draw_downlights
 from .furniture import catalog
@@ -201,6 +202,15 @@ def build(
         site_obj = scene.batch_to_object(site, mats, root, {"plinth_kind": "site"})
         if site_obj is not None:
             groups["site"] = [site_obj]
+        if rp.site.boundary == "wall" and m >= grounds.MIN_MARGIN:
+            edges = grounds.plot_edges(bounds["plan"], m)
+            gaps = grounds.gates(rp, bounds["plan"], edges)
+            wall = MeshBatch("boundary")
+            grounds.boundary_wall(wall, edges, gaps, lowest - 0.02, rp.site.boundary_height)
+            grounds.hedges(wall, edges, gaps, bounds["plan"], lowest - 0.02)
+            wall_obj = scene.batch_to_object(wall, mats, root, {"plinth_kind": "boundary"}, rounding=grounds.ROUNDING)
+            if wall_obj is not None:
+                groups.setdefault("site", []).append(wall_obj)
 
     baked = None
     if opts.lighting == "baked" and groups:
@@ -226,7 +236,10 @@ def build(
     if baked is not None:
         from .glb import attach_lightmaps
 
-        attach_lightmaps(glb, [(lm.group, lm.objects, lm.jpeg, lm.scale) for lm in baked.lightmaps])
+        attach_lightmaps(
+            glb,
+            [(lm.group, lm.objects, lm.jpeg, lm.scale) for lm in baked.lightmaps],
+        )
         lighting_out = {
             "mode": "baked",
             "quality": baked.quality,

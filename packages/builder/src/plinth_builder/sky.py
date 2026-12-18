@@ -92,10 +92,11 @@ def world(azimuth: float, name: str = NAME) -> bool:
     upper = clamped[: h // 2].mean()
     clamped *= SKY_MEAN / max(float(upper), 1e-6)
     img = bpy.data.images.new("plinth_sky_hdr", w, h, alpha=False, float_buffer=True)
+    # before the pixels: changing the colour space of a new image regenerates it, as black
+    img.colorspace_settings.name = "Linear Rec.709" if _has_space("Linear Rec.709") else "Non-Color"
     buf = np.ones((h, w, 4), np.float32)
     buf[..., :3] = clamped[::-1]
     img.pixels.foreach_set(buf.ravel())
-    img.colorspace_settings.name = "Linear Rec.709" if _has_space("Linear Rec.709") else "Non-Color"
 
     wd = bpy.data.worlds.new("plinth_sky")
     bpy.context.scene.world = wd
@@ -170,12 +171,14 @@ def view_object(azimuth: float, parent: Any, name: str = NAME) -> Any | None:
     _, u = _pixels(name)  # type: ignore[misc]
     h, w, _ = px.shape
     img = bpy.data.images.new("plinth_sky", w, h, alpha=False)
+    # Values are already display sRGB; keep them as they are. This must come before the
+    # pixels: changing the colour space of a new image regenerates it, as black.
+    img.colorspace_settings.name = "Non-Color"
     buf = np.ones((h, w, 4), np.float32)
     # Blender stores the bottom row first, so this writes the file with the sky at the bottom.
     # glTF textures are uploaded unflipped, which is what three.js expects for an equirect map.
     buf[..., :3] = px
     img.pixels.foreach_set(buf.ravel())
-    img.colorspace_settings.name = "Non-Color"  # values are already display sRGB; keep them as they are
     img.pack()
 
     mat = bpy.data.materials.new("sky")

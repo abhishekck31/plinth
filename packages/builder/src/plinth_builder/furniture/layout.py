@@ -72,9 +72,13 @@ class Side:
     def length(self) -> float:
         return self.hi - self.lo
 
-    def free(self, avoid_windows: bool = False, margin: float = 0.08) -> list[tuple[float, float]]:
+    def free(
+        self, avoid_windows: bool = False, margin: float = 0.08, all_windows: bool = False
+    ) -> list[tuple[float, float]]:
         blocks = [(a - margin, b + margin) for a, b in self.doors]
-        if avoid_windows:
+        if all_windows:
+            blocks += self.windows
+        elif avoid_windows:
             blocks += self.low_windows
         return _subtract((self.lo, self.hi), blocks)
 
@@ -149,10 +153,15 @@ class Layout:
         front_clear: float = 0.0,
         variant: str | None = None,
         min_w: float | None = None,
+        all_windows: bool = False,
     ) -> Rect | None:
-        """Place an item with its back to ``side``. Returns its footprint or None."""
+        """Place an item with its back to ``side``. Returns its footprint or None.
+
+        ``avoid_windows`` keeps the item off low windows (sill under 1 m); ``all_windows``
+        keeps it off every window, for pieces with something tall on the wall above them.
+        """
         s = self.sides[side]
-        spans = sorted(s.free(avoid_windows), key=lambda sp: sp[1] - sp[0], reverse=True)
+        spans = sorted(s.free(avoid_windows, all_windows=all_windows), key=lambda sp: sp[1] - sp[0], reverse=True)
         widths = [w] if min_w is None else [w, (w + min_w) / 2, min_w]
         for width in widths:
             for lo, hi in spans:
@@ -398,10 +407,25 @@ def _bedroom(L: Layout, kind: RoomType) -> None:
         if L.against(side, "wardrobe", 2.4, 0.6, 2.2, align="end", avoid_windows=True, front_clear=0.55, min_w=1.0):
             break
     if kind == RoomType.MASTER_BEDROOM:
-        for side in L.rank_sides():
-            if side != bed_side and L.against(side, "dresser", 1.1, 0.45, 0.8, front_clear=0.5, min_w=0.8):
-                break
+        _mirrored(L, [s for s in L.rank_sides() if s != bed_side], "dresser", 1.1, 0.45, 0.8, 0.5, 0.8)
     L.corners("plant", 0.45, 1.1, 1)
+
+
+def _mirrored(
+    L: Layout, sides: list[str], kind: str, w: float, d: float, h: float, front_clear: float, min_w: float
+) -> bool:
+    """Place a piece that hangs a mirror on the wall above it (dresser, vanity).
+
+    A wall clear of windows is tried first. Where the piece has to stand under a window
+    it goes without its mirror, which would otherwise hang across the glass.
+    """
+    for side in sides:
+        if L.against(side, kind, w, d, h, front_clear=front_clear, min_w=min_w, all_windows=True):
+            return True
+    for side in sides:
+        if L.against(side, kind, w, d, h, front_clear=front_clear, min_w=min_w, variant="no_mirror"):
+            return True
+    return False
 
 
 def _beside(
@@ -517,9 +541,7 @@ def _bath(L: Layout) -> None:
     for side in order:
         if L.against(side, "wc", 0.4, 0.68, 0.8, align="start", front_clear=0.25):
             break
-    for side in order:
-        if L.against(side, "vanity", 0.7, 0.48, 0.85, front_clear=0.3, min_w=0.55):
-            break
+    _mirrored(L, order, "vanity", 0.7, 0.48, 0.85, 0.3, 0.55)
 
 
 def _study(L: Layout) -> None:

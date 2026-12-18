@@ -188,6 +188,12 @@ class Site(_Model):
     ground: bool = Field(default=True, description="Draw a ground plane around the building.")
     ground_finish: Literal["grass", "paving", "none"] = "grass"
     margin: float = Field(default=6, ge=0, description="Ground extends this far past the building.")
+    boundary: Literal["wall", "none"] = Field(
+        default="wall",
+        description="A compound wall at the plot edge (the ground's outer edge), with a gate opposite each "
+        "outside door and shrubs along its inside. Skipped when the margin is under 1.5 m.",
+    )
+    boundary_height: float = Field(default=1.5, ge=0.6, le=3.0, description="Height of the compound wall.")
 
 
 class Plan(_Model):
