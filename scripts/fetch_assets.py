@@ -27,6 +27,10 @@ ROOT = Path(__file__).resolve().parent.parent
 LOCK = ROOT / "assets" / "assets.lock.json"
 
 
+# what every fetched file ends up as: readable by any user, like a file from the package manager
+READABLE = 0o644
+
+
 def _sha256(path: Path) -> str:
     h = hashlib.sha256()
     with path.open("rb") as f:
@@ -47,6 +51,8 @@ def _download(url: str, dest: Path, sha: str, tries: int = 4) -> None:
             got = _sha256(Path(tmp))
             if got != sha:
                 raise ValueError(f"hash mismatch for {url}: {got}")
+            # mkstemp makes the file owner-only; the builder may run as another user
+            os.chmod(tmp, READABLE)
             os.replace(tmp, dest)
             return
         except Exception as e:  # network blips: retry, then give up loudly
@@ -78,6 +84,7 @@ def main(argv: list[str] | None = None) -> int:
     for group, local, url, sha in todo:
         dest = args.dest / group / local
         if dest.is_file() and _sha256(dest) == sha:
+            os.chmod(dest, READABLE)
             kept += 1
             continue
         _download(url, dest, sha)
