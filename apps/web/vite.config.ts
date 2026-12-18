@@ -35,5 +35,6 @@ export default defineConfig({
       },
     },
   },
-  test: { environment: "node", include: ["src/**/*.test.ts"] },
+  // the model-based tests parse and walk a full built house, which can take a while on CI
+  test: { environment: "node", include: ["src/**/*.test.ts"], testTimeout: 30_000 },
 });

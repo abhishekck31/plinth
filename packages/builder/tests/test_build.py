@@ -108,6 +108,9 @@ def test_baked_lightmaps_ride_in_the_glb(duplex_build):
     assert m["mode"] == "baked" and m["quality"] == "draft"
     groups = {lm["group"] for lm in m["lightmaps"]}
     assert {"GF", "F1", "site"} <= groups
+    if duplex_build.manifest_data["stats"]["furniture_items"]:
+        # furniture bakes into atlases of its own so its many small UV islands don't crowd the rooms
+        assert {"GF-furniture", "F1-furniture"} <= groups
     assert 0.1 <= m["exposure"] <= 4.0
     g = read_glb(duplex_build.glb)
     lit = [n for n in g["nodes"] if "plinth_lightmap" in n.get("extras", {})]

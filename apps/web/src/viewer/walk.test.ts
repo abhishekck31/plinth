@@ -9,6 +9,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { Mesh, Texture, Vector3, type Group, type MeshStandardMaterial } from "three";
+import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { describe, expect, it } from "vitest";
 import type { Manifest } from "../api/types";
@@ -27,7 +28,7 @@ async function load() {
   const manifest = JSON.parse(readFileSync(join(dirname(glbPath!), "manifest.json"), "utf8")) as Manifest;
   const ab = buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
   const gltf = await new Promise<{ scene: Group }>((res, rej) =>
-    new GLTFLoader().parse(ab as ArrayBuffer, "", res as never, rej),
+    new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parse(ab as ArrayBuffer, "", res as never, rej),
   );
   gltf.scene.updateMatrixWorld(true);
   return { scene: gltf.scene, manifest, index: indexModel(gltf.scene) };

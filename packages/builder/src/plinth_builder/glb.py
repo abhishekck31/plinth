@@ -71,7 +71,9 @@ class Glb:
         g = self.gltf
         while len(self.bin) % 4:
             self.bin.append(0)
-        g["buffers"] = [{"byteLength": len(self.bin)}]
+        buffers = g.get("buffers") or [{}]
+        buffers[0] = {**buffers[0], "byteLength": len(self.bin)}
+        g["buffers"] = buffers  # buffer 0 is the binary chunk; others (meshopt fallback) are kept
         js = json.dumps(g, separators=(",", ":")).encode()
         js += b" " * ((4 - len(js) % 4) % 4)
         total = 12 + 8 + len(js) + 8 + len(self.bin)

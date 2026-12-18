@@ -44,6 +44,7 @@ OUTDOOR = {RoomType.BALCONY, RoomType.TERRACE, RoomType.PARKING}
 class BuildOptions:
     furniture: bool = True
     draco: bool = False
+    compress: bool = True  # lossless meshopt geometry compression (EXT_meshopt_compression)
     texture_size: int = 512
     photo_assets: bool = True  # use the photographed CC0 kit when its files are present
     details: bool = True  # skirting, curtains, switches and downlights
@@ -164,7 +165,11 @@ def build(
                     elif r.furniture is not None:
                         warnings.append(f"unknown_furniture: '{kind}' in room {r.id} was skipped")
                 made.append(scene.batch_to_object(fb, mats, lvl_obj, ftag, rounding=scene.EDGE_RADIUS))
-        groups[lv.id] = [o for o in made if o is not None and o.get("plinth_kind") != "glass"]
+        # Furniture gets its own lightmap: scanned pieces unwrap into hundreds of small islands,
+        # which, packed with the rooms, left the walls and floors a small corner of the atlas.
+        baked_objs = [o for o in made if o is not None and o.get("plinth_kind") != "glass"]
+        groups[lv.id] = [o for o in baked_objs if o.get("plinth_kind") != "furniture"]
+        groups[f"{lv.id}-furniture"] = [o for o in baked_objs if o.get("plinth_kind") == "furniture"]
 
         for r in lv.rooms:
             rooms_out.append(_room_entry(r, lv))
@@ -230,6 +235,14 @@ def build(
             "exposure": baked.exposure,
             "lightmaps": [{"group": lm.group, "size": lm.size, "scale": lm.scale} for lm in baked.lightmaps],
         }
+    compression = None
+    if opts.compress and not draco:
+        from . import meshopt
+
+        if meshopt.compress(glb) is not None:
+            compression = "meshopt"
+        elif not meshopt.available():
+            warnings.append("meshopt_unavailable: meshoptimizer library not found; exported without compression")
 
     manifest = {
         "format": "plinth-manifest",
@@ -260,6 +273,7 @@ def build(
             "triangles": tris,
             "furniture_items": furniture_count,
             "glb_bytes": glb.stat().st_size,
+            "compression": compression,
             "build_seconds": round(time.perf_counter() - t0, 2),
             "preset": preset,
         },

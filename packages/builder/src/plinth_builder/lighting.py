@@ -38,6 +38,8 @@ import numpy as np
 from . import sky
 
 SKIP_KINDS = {"glass", "sky"}
+# Furniture texels per metre, relative to the rooms: its light changes slowly over small parts.
+FURNITURE_DENSITY = 0.6
 
 
 @dataclass(frozen=True)
@@ -51,7 +53,7 @@ class BakeQuality:
 
 QUALITIES: dict[str, BakeQuality] = {
     "draft": BakeQuality("draft", 6, 8, 512, 128),
-    "standard": BakeQuality("standard", 16, 32, 2048),
+    "standard": BakeQuality("standard", 12, 24, 2048),
     "high": BakeQuality("high", 28, 128, 4096),
 }
 
@@ -276,13 +278,12 @@ class _BakeTargets:
                 img = nt.nodes.new("ShaderNodeTexImage")
                 img.name = "plinth_bake"
 
-    def target(self, image: bpy.types.Image) -> None:
-        for m in bpy.data.materials:
-            nt = m.node_tree
-            if nt is not None and "plinth_bake" in nt.nodes:
-                n = nt.nodes["plinth_bake"]
-                n.image = image
-                nt.nodes.active = n
+    def point(self, mat: bpy.types.Material, image: bpy.types.Image) -> None:
+        nt = mat.node_tree
+        if nt is not None and "plinth_bake" in nt.nodes:
+            n = nt.nodes["plinth_bake"]
+            n.image = image
+            nt.nodes.active = n
 
     def restore(self) -> None:
         for sock, v in self.saved:
@@ -291,6 +292,25 @@ class _BakeTargets:
             nt = m.node_tree
             if nt is not None and "plinth_bake" in nt.nodes:
                 nt.nodes.remove(nt.nodes["plinth_bake"])
+
+
+def _joined_copy(objs: list[bpy.types.Object]) -> bpy.types.Object:
+    """One new object holding a copy of every mesh in ``objs``, in world space."""
+    coll = bpy.context.scene.collection
+    dups = []
+    for o in objs:
+        d = o.copy()
+        d.data = o.data.copy()
+        d.modifiers.clear()
+        d.hide_render = False
+        coll.objects.link(d)
+        dups.append(d)
+    _select_only(dups)
+    if len(dups) > 1:
+        bpy.ops.object.join()
+    ob = bpy.context.view_layer.objects.active
+    ob.data.uv_layers.active = ob.data.uv_layers["Lightmap"]
+    return ob
 
 
 def _pixels(img: bpy.types.Image) -> np.ndarray:
@@ -349,35 +369,77 @@ def bake(
     targets = _BakeTargets()
     result = BakeResult(quality=quality, sun={"azimuth": sun[0], "elevation": sun[1]})
     medians: list[float] = []
+    jobs: list[tuple[str, list[bpy.types.Object], bpy.types.Image, int, bool]] = []
+    swapped: list[tuple[bpy.types.Mesh, int, bpy.types.Material]] = []
+    copies: list[bpy.types.Material] = []
+    proxies: list[bpy.types.Object] = []
     try:
         names = list(groups)
         for gi, gname in enumerate(names):
             objs = [o for o in groups[gname] if o.type == "MESH" and len(o.data.polygons)]
             if not objs:
                 continue
-            size = _atlas_size(_surface_area(objs), q)
-            say(f"lightmap {gname} ({size}px)", gi / len(names))
+            furniture = all(o.get("plinth_kind") == "furniture" for o in objs)
+            size = _atlas_size(_surface_area(objs) * (FURNITURE_DENSITY**2 if furniture else 1.0), q)
+            say(f"unwrap {gname} ({size}px)", 0.2 * gi / len(names))
             _lightmap_uvs(objs, margin=2.0 / size)
             img = bpy.data.images.new(f"lm_{gname}", size, size, alpha=True, float_buffer=True)
             img.colorspace_settings.name = "Non-Color"
-            targets.target(img)
-            bk.margin = max(2, size // 128)
-            _select_only(objs)
-            for o in objs:  # Cycles bakes into the active UV map
-                o.data.uv_layers.active = o.data.uv_layers["Lightmap"]
-            bpy.ops.object.bake(type="DIFFUSE", pass_filter={"DIRECT", "INDIRECT"})
+            # Each group bakes into its own image. Cycles writes an object's light into the
+            # active image node of its materials, so every group gets its own copies of the
+            # materials it uses, and all groups bake together in one pass (one scene sync).
+            mine: dict[str, bpy.types.Material] = {}
             for o in objs:
-                o.data.uv_layers.active = o.data.uv_layers[0]
+                for i, mat in enumerate(o.data.materials):
+                    if mat is None or mat in copies:  # a mesh shared by two objects is swapped once
+                        continue
+                    if mat.name not in mine:
+                        c = mat.copy()
+                        targets.point(c, img)
+                        mine[mat.name] = c
+                        copies.append(c)
+                    swapped.append((o.data, i, mat))
+                    o.data.materials[i] = mine[mat.name]
+                o.data.uv_layers.active = o.data.uv_layers["Lightmap"]  # Cycles bakes into the active UV map
+            jobs.append((gname, objs, img, size, furniture))
+        if jobs:
+            say(f"baking {len(jobs)} lightmaps", 0.2)
+            bk.margin = max(2, max(j[3] for j in jobs) // 128)
+            # Cycles bakes object by object, and each object costs a scene sync of about
+            # two seconds whatever its size. So each group bakes as one joined copy, with
+            # the originals hidden; the copy keeps their Lightmap UVs, so the light lands
+            # in the same texels.
+            for _, objs, _, _, _ in jobs:
+                proxies.append(_joined_copy(objs))
+                for o in objs:
+                    o.hide_render = True
+            _select_only(proxies)
+            bpy.ops.object.bake(type="DIFFUSE", pass_filter={"DIRECT", "INDIRECT"})
+        for gname, objs, img, size, furniture in jobs:
             px = _pixels(img)[::-1].copy()  # top row first
-            bpy.data.images.remove(img)
             mask = px[..., 3] > 0.5
             light = fill_holes(np.maximum(px[..., :3], 0.0), mask)
             light = fill_holes(denoise(light), mask)
             jpeg, scale = encode(light, mask)
-            if gname != "site" and mask.any():
+            if gname != "site" and not furniture and mask.any():
                 medians.append(float(np.median(light.mean(axis=2)[mask])))
             result.lightmaps.append(Lightmap(gname, [o.name for o in objs], jpeg, scale, size))
     finally:
+        for px_ob in proxies:
+            data = px_ob.data
+            bpy.data.objects.remove(px_ob, do_unlink=True)
+            bpy.data.meshes.remove(data)
+        for _, objs, _, _, _ in jobs:
+            for o in objs:
+                o.hide_render = False
+        for me, i, mat in reversed(swapped):
+            me.materials[i] = mat
+        for _, objs, img, _, _ in jobs:
+            for o in objs:
+                o.data.uv_layers.active = o.data.uv_layers[0]
+            bpy.data.images.remove(img)
+        for c in copies:
+            bpy.data.materials.remove(c)
         targets.restore()
         for o in hidden:
             o.hide_render = False
@@ -386,7 +448,7 @@ def bake(
             bpy.data.objects.remove(ob, do_unlink=True)
             bpy.data.lights.remove(data)
     if medians:
-        result.exposure = round(float(np.clip(0.09 / max(float(np.median(medians)), 1e-3), 0.1, 4.0)), 3)
+        result.exposure = round(float(np.clip(0.10 / max(float(np.median(medians)), 1e-3), 0.1, 4.0)), 3)
     result.seconds = round(time.perf_counter() - t0, 2)
     return result
 

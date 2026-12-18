@@ -23,6 +23,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument(
         "--draco", action="store_true", help="Draco-compress meshes (smaller, needs a Draco decoder in the viewer)"
     )
+    ap.add_argument("--no-compress", action="store_true", help="skip the lossless meshopt geometry compression")
     ap.add_argument("--texture-size", type=int, default=512, choices=[256, 512, 1024])
     ap.add_argument("--preset", choices=["warm-modern", *preset_names()], help="override the plan's style preset")
     ap.add_argument(
@@ -53,6 +54,7 @@ def main(argv: list[str] | None = None) -> int:
     opts = BuildOptions(
         furniture=not args.no_furniture,
         draco=args.draco,
+        compress=not args.no_compress,
         texture_size=args.texture_size,
         preset=args.preset,
         lighting=args.lighting,

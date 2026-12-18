@@ -238,6 +238,11 @@ def batch_to_object(
     bpy.context.scene.collection.objects.link(ob)
     if rounding:
         _round_edges(ob, batch, rounding)
+        # The bevel modifier interpolates UVs on several threads, which can move the last bit
+        # of a coordinate from run to run; projecting again from the rounded shape keeps the
+        # output identical for the same plan.
+        ob.data.uv_layers.remove(ob.data.uv_layers["UVMap"])
+        _planar_uvs(ob.data, keys, mats.uv_scale)
     if parent is not None:
         ob.parent = parent
     for k, v in (extras or {}).items():
@@ -278,8 +283,11 @@ def _round_edges(ob: bpy.types.Object, batch: MeshBatch, radius: dict[str, float
     for f, isl in zip(bm.faces, batch.islands, strict=True):
         if isl >= 0:
             by_island.setdefault(isl, set()).update(f.verts)
+    bm.verts.index_update()
     for verts in by_island.values():
-        bmesh.ops.remove_doubles(bm, verts=list(verts), dist=1e-5)
+        # sorted: a set's order follows memory addresses, and the merge keeps whichever vertex
+        # comes first, so an unsorted list gave a slightly different mesh on every run
+        bmesh.ops.remove_doubles(bm, verts=sorted(verts, key=lambda v: v.index), dist=1e-5)
     keys = [m.name for m in me.materials]
     soft_r = max(radius.values()) or 1.0
     hard_r = radius.get("*", 0.0) or 1.0

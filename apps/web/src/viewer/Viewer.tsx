@@ -1,6 +1,7 @@
 import { Html, MapControls, OrbitControls, OrthographicCamera, PerspectiveCamera, useGLTF } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Aperture, Box, Camera, Download, Footprints, Layers, Maximize2, Minimize2, Square, X } from "lucide-react";
+import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   ACESFilmicToneMapping,
@@ -112,8 +113,14 @@ function Lighting({
   );
 }
 
+/** three's own meshopt decoder: the builder writes meshopt's newer vertex format, which the
+ * older decoder bundled with drei can't read. No Draco decoder is set, so nothing is fetched. */
+function withMeshopt(loader: { setMeshoptDecoder: (d: unknown) => unknown }) {
+  loader.setMeshoptDecoder(MeshoptDecoder);
+}
+
 function Model({ url, onIndex }: { url: string; onIndex: (i: ModelIndex) => void }) {
-  const gltf = useGLTF(url);
+  const gltf = useGLTF(url, false, false, withMeshopt);
   const [index, setIndex] = useState<ModelIndex | null>(null);
   useEffect(() => {
     let live = true;
