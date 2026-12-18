@@ -28,12 +28,16 @@ same model, the lighting is baked once on an ordinary CPU, and the client's own 
   swing, windows and named rooms), or trace a scanned plan in the editor.
 - **Plan editor**: draw walls, rooms, doors, windows and stairs over a scanned plan, with snapping,
   scale calibration, undo, and a live list of problems to fix.
-- **Builder**: headless Blender turns the plan into a single `.glb` (a furnished two-storey house is
-  about 9k triangles and about 1 MB), with furniture by room type and sunlight and bounce light
-  baked into lightmaps with Cycles on the CPU (draft, standard or high quality).
-- **Viewer**: orbit, top view and walk modes, floor switching, room labels, screenshots, and a
-  **photo mode** that path-traces the current view in the browser for a still that looks like a
-  render.
+- **Builder**: headless Blender turns the plan into a single `.glb`, with furniture by room type
+  and sunlight, sky and ceiling downlights baked into lightmaps with Cycles on the CPU (draft,
+  standard or high quality). Floors, walls, wood, stone and fabric use photographed CC0 textures,
+  living rooms, bedrooms and studies get scanned CC0 furniture, and every room gets skirting,
+  curtains, switch plates and downlights. A furnished two-storey house is about 150k triangles and
+  9 MB with 256 px textures, or 39k triangles and 2.7 MB with the photographed kit turned off.
+- **Viewer**: orbit, top view and walk modes, floor switching, room labels, screenshots, a real sky
+  behind the windows, ambient occlusion, bloom and anti-aliasing in the live view, and a
+  **photo mode** that path-traces the current view in the browser and denoises it (on browsers
+  with WebGPU) for a still that looks like a render.
 - **Estimates**: quantities measured from the plan (flooring by finish, paint net of openings,
   bathroom tiles, skirting, masonry, doors, windows), priced with your studio's own rate card, as a
   table or a CSV, and optionally shown to the client on the share link.
@@ -77,8 +81,10 @@ Behind a TLS-inspecting proxy, see [docs/self-hosting.md](docs/self-hosting.md#b
 ```bash
 python3.13 -m venv .venv && . .venv/bin/activate     # bpy needs Python 3.13
 pip install -e packages/planspec -e "packages/builder[blender]" -e packages/importer
+python3 scripts/fetch_assets.py    # the photographed CC0 kit, ~55 MB, checked by SHA-256; skip it and
+                                   # the builder falls back to textures and furniture made in code
 plinth-plan validate examples/plans/demo-duplex.json
-plinth-build examples/plans/demo-duplex.json --out out/ --quality draft   # ~15 s; standard ~45 s
+plinth-build examples/plans/demo-duplex.json --out out/ --quality draft   # ~45 s; standard ~2 min
 # out/model.glb opens in any glTF viewer; out/manifest.json lists floors, rooms and the walk start point
 plinth-import my-plan.dxf --out my-plan.json        # or a vector PDF: --scale 100 if it isn't 1:100
 plinth-plan estimate examples/plans/demo-duplex.json --csv > quote.csv

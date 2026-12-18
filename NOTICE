@@ -13,3 +13,51 @@ with this source: three.js, three-mesh-bvh and three-gpu-pathtracer (MIT) in
 the web app; ezdxf and pdfminer.six (MIT) and shapely (BSD-3-Clause) in the
 importer; OpenImageDenoise (Apache-2.0), loaded from Blender's own install,
 in the builder.
+
+Photographed assets (fetched at build time, not distributed with this source)
+-------------------------------------------------------------------------------
+The builder fetches CC0 textures, furniture models and one sky panorama from
+Poly Haven (https://polyhaven.com), pinned by size and SHA-256 in
+assets/assets.lock.json and downloaded by scripts/fetch_assets.py. CC0 asks
+for no credit; the authors are listed here, and in each built model's
+manifest, as thanks:
+
+Textures:
+  american_walnut_veneer by Jenelle van Heerden
+  anti_skid_tiles by Amal Kumar
+  beige_wall_001 by Dimitrios Savva, Rico Cilliers
+  concrete_floor_02 by Rob Tuytel
+  cotton_jersey by Rico Cilliers, colormass
+  granite_tile_04 by Amal Kumar
+  hessian_230 by Rico Cilliers, colormass
+  interior_tiles by Charlotte Baglioni
+  marble_01 by Rob Tuytel
+  natural_walnut_veneer by Jenelle van Heerden
+  oak_veneer_01 by Jenelle van Heerden
+  oak_wood_planks by Dimitrios Savva
+  patterned_paving by Charlotte Baglioni
+  rough_linen by Rico Cilliers, colormass
+  velour_velvet by Rico Cilliers, colormass
+Models:
+  Sofa_01 by Kirill Sannikov
+  calathea_orbifolia_01 by Rico Cilliers, Rob Tuytel
+  ceramic_vase_01 by James Ray Cock
+  dining_chair_02 by James Ray Cock
+  hanging_picture_frame_02 by James Ray Cock
+  metal_office_desk by Ulan Cabanilla
+  mid_century_lounge_chair by Kuutti Siitonen
+  modern_arm_chair_01 by Vibrant Nordic
+  modern_ceiling_lamp_01 by James Ray Cock
+  modern_coffee_table_01 by Amin
+  modern_wooden_cabinet by Patrik Pangerl
+  planter_pot_clay by Amal Kumar
+  side_table_01 by James Ray Cock
+  throw_pillows_01 by Serhii Khromov
+  wooden_display_shelves_01 by James Ray Cock
+Sky:
+  green_point_park by Greg Zaal, Rico Cilliers
+
+The web app serves the OpenImageDenoise RT LDR weights (apps/web/public/oidn/,
+Apache-2.0, from https://github.com/RenderKit/oidn-weights) for photo mode's
+denoiser, run by oidn-web (Apache-2.0). postprocessing and n8ao (MIT) draw the
+walk view's ambient occlusion, bloom and anti-aliasing.

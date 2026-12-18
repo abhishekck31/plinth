@@ -17,10 +17,16 @@ COPY packages/planspec /app/packages/planspec
 COPY packages/builder /app/packages/builder
 COPY packages/importer /app/packages/importer
 COPY apps/api /app/apps/api
+COPY assets/assets.lock.json /app/assets/assets.lock.json
+COPY scripts/fetch_assets.py /app/scripts/fetch_assets.py
 # Behind a TLS-inspecting proxy, pass its CA: docker build --secret id=ca,src=/path/to/ca.crt ...
 RUN --mount=type=secret,id=ca,required=false \
-    if [ -f /run/secrets/ca ]; then cat /etc/ssl/certs/ca-certificates.crt /run/secrets/ca > /tmp/ca.pem; export PIP_CERT=/tmp/ca.pem; fi; \
-    pip install /app/packages/planspec "/app/packages/builder[blender]" /app/packages/importer /app/apps/api && rm -f /tmp/ca.pem
+    if [ -f /run/secrets/ca ]; then cat /etc/ssl/certs/ca-certificates.crt /run/secrets/ca > /tmp/ca.pem; export PIP_CERT=/tmp/ca.pem SSL_CERT_FILE=/tmp/ca.pem; fi; \
+    pip install /app/packages/planspec "/app/packages/builder[blender]" /app/packages/importer /app/apps/api \
+ && python /app/scripts/fetch_assets.py --dest /app/assets/cache && rm -f /tmp/ca.pem
+
+# The photographed CC0 materials, furniture and sky (hash-checked by the fetch above).
+ENV PLINTH_ASSETS_LOCK=/app/assets/assets.lock.json PLINTH_ASSETS_DIR=/app/assets/cache
 
 USER plinth
 WORKDIR /app/apps/api

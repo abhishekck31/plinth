@@ -3,6 +3,11 @@
 A material is ``{"color": hex, "rough": 0..1, "metal": 0..1}`` plus optional
 ``"alpha"`` (glass) or ``"texture"`` (a floor finish from ``textures.py``).
 Plans can override wall colours and the accent through ``plan.style``.
+
+Most surfaces also name a photographed CC0 texture set (``"photo"``, see
+``assets.py``): its colour is shifted so its average matches ``color`` (or the
+floor finish colour) and its roughness so its average matches ``rough``. That
+keeps every preset, and a later colour picker, working on real textures.
 """
 
 from __future__ import annotations
@@ -35,6 +40,8 @@ _BASE: dict[str, Any] = {
         "fabric_accent": {"color": "#2f5156", "rough": 0.95},
         "fabric_warm": {"color": "#9a5a32", "rough": 0.95},
         "bedding": {"color": "#efece6", "rough": 0.95},
+        "duvet": {"color": "#e6e1d8", "rough": 0.95},
+        "lampshade": {"color": "#efe6d6", "rough": 0.9},
         "metal_dark": {"color": "#1d1d1f", "rough": 0.45, "metal": 0.8},
         "brass": {"color": "#c09a5a", "rough": 0.3, "metal": 1.0},
         "ceramic": {"color": "#f4f3f0", "rough": 0.15},
@@ -50,6 +57,11 @@ _BASE: dict[str, Any] = {
         "stair_tread": {"color": "#7b4f2c", "rough": 0.45},
         "stair_riser": {"color": "#c9c2b6", "rough": 0.6},
         "books": {"color": "#7a3b2e", "rough": 0.8},
+        "skirting": {"color": "#efede8", "rough": 0.4},
+        "curtain": {"color": "#e8e1d4", "rough": 0.95},
+        "switch": {"color": "#f4f3ef", "rough": 0.3},
+        "trim": {"color": "#f6f5f2", "rough": 0.35},
+        "downlight": {"color": "#fff4e2", "rough": 0.5, "emit": 6.0},
         "ground_grass": {"texture": "grass", "color": "#ffffff", "rough": 1.0},
         "ground_paving": {"texture": "paving", "color": "#ffffff", "rough": 0.9},
     },
@@ -114,6 +126,47 @@ _PRESETS: dict[str, dict[str, Any]] = {
 }
 
 
+# Photographed texture per material: (set, metres per repeat, uv rotation in degrees).
+_PHOTO: dict[str, tuple[str, float, float]] = {
+    "wall_int": ("beige_wall_001", 2.0, 0.0),
+    "wall_ext": ("beige_wall_001", 1.6, 0.0),
+    "parapet": ("beige_wall_001", 1.6, 0.0),
+    "column": ("beige_wall_001", 1.6, 0.0),
+    "ceiling": ("beige_wall_001", 2.4, 0.0),
+    "slab": ("concrete_floor_02", 2.0, 0.0),
+    "roof": ("concrete_floor_02", 2.5, 0.0),
+    "door": ("american_walnut_veneer", 1.2, 90.0),
+    "door_frame": ("american_walnut_veneer", 1.2, 90.0),
+    "teak": ("american_walnut_veneer", 1.0, 0.0),
+    "wood_light": ("oak_veneer_01", 1.0, 0.0),
+    "wood_dark": ("american_walnut_veneer", 1.0, 0.0),
+    "stair_tread": ("oak_veneer_01", 1.0, 0.0),
+    "fabric_main": ("rough_linen", 0.35, 0.0),
+    "fabric_warm": ("rough_linen", 0.35, 0.0),
+    "fabric_accent": ("velour_velvet", 0.4, 0.0),
+    "bedding": ("cotton_jersey", 0.4, 0.0),
+    "duvet": ("rough_linen", 0.5, 0.0),
+    "curtain": ("rough_linen", 0.45, 0.0),
+    "rug": ("hessian_230", 0.5, 0.0),
+    "ground_paving": ("patterned_paving", 1.5, 0.0),
+    "floor_marble": ("interior_tiles", 1.9, 45.0),
+    "floor_wood": ("oak_wood_planks", 1.1, 0.0),
+    "floor_tile": ("granite_tile_04", 2.4, 0.0),
+    "floor_bath_tile": ("anti_skid_tiles", 1.2, 0.0),
+    "floor_stone": ("marble_01", 1.6, 0.0),
+    "floor_outdoor": ("patterned_paving", 1.5, 0.0),
+    "floor_concrete": ("concrete_floor_02", 2.0, 0.0),
+    "floor_carpet": ("velour_velvet", 0.6, 0.0),
+}
+
+
+def _floor_color(spec: dict[str, str]) -> str:
+    """The average colour of a floor finish, used to tint its photographed texture."""
+    cols = [spec[k] for k in ("base", "a", "b") if k in spec]
+    rgb = [sum(int(c.lstrip("#")[i : i + 2], 16) for c in cols) // len(cols) for i in (0, 2, 4)]
+    return "#" + "".join(f"{v:02x}" for v in rgb)
+
+
 def palette_for(preset: str, overrides: dict[str, str | None] | None = None) -> dict[str, Any]:
     pal = copy.deepcopy(_BASE)
     extra = _PRESETS.get(preset, {})
@@ -137,7 +190,11 @@ def palette_for(preset: str, overrides: dict[str, str | None] | None = None) -> 
             "texture": finish,
             "color": "#ffffff",
             "rough": _FLOOR_ROUGH.get(finish, 0.6),
+            "tint": _floor_color(pal["floors"][finish]),
         }
+    for key, (name, size, rot) in _PHOTO.items():
+        if key in pal["materials"]:
+            pal["materials"][key]["photo"] = {"set": name, "size": size, "rotate": rot}
     return pal
 
 

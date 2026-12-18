@@ -32,10 +32,25 @@ def duplex_build(tmp_path_factory):
 
 
 def test_outputs_exist_and_are_small(duplex_build):
-    assert duplex_build.glb.stat().st_size < 3_000_000
     m = duplex_build.manifest_data
+    assert m["stats"]["furniture_items"] > 10
+    if m["assets"]["photo"]:
+        # the photographed kit: scanned furniture and real textures make it heavier
+        assert duplex_build.glb.stat().st_size < 12_000_000
+        assert m["stats"]["triangles"] < 200_000
+    else:
+        assert duplex_build.glb.stat().st_size < 3_000_000
+        assert m["stats"]["triangles"] < 100_000
+
+
+def test_procedural_build_stays_small(tmp_path):
+    plan = Plan.model_validate(json.loads((EXAMPLES / "demo-duplex.json").read_text()))
+    res = build(plan, tmp_path, BuildOptions(texture_size=256, lighting="live", photo_assets=False))
+    assert res.glb.stat().st_size < 3_000_000
+    m = res.manifest_data
     assert m["stats"]["triangles"] < 100_000
     assert m["stats"]["furniture_items"] > 10
+    assert m["assets"]["photo"] is False
 
 
 def test_scene_graph_carries_levels_and_kinds(duplex_build):

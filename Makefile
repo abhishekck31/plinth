@@ -11,6 +11,7 @@ setup:
 	$(PY) -m venv $(VENV)
 	$(BIN)/pip install -U pip
 	$(BIN)/pip install -e packages/planspec -e "packages/builder[blender]" -e packages/importer -e "apps/api[test]" ruff mypy pytest
+	$(BIN)/python scripts/fetch_assets.py
 	cd apps/web && npm ci
 
 dev-services:

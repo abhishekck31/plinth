@@ -10,8 +10,11 @@ the light is soft, bounced and shadowed like a render.
 Light setup, always the same so builds are reproducible:
 
 * a sun at a fixed angle with a soft disc, through every window;
-* a pale sky dome;
-* one warm, soft ceiling light per indoor room, like a photographer's fill.
+* a photographed sky (``sky.py``) turned to match the sun, or a pale gradient
+  dome when that file is not downloaded;
+* one warm, soft ceiling light per indoor room, like a photographer's fill;
+* a small warm spot under each recessed downlight, which draws the soft
+  scallops of light real ceiling fixtures leave on walls.
 
 Results are stored 8-bit: the texel is ``light / scale`` with the sRGB curve
 (more precision in the shadows), and ``scale`` goes into the glTF extras, so the
@@ -32,7 +35,9 @@ from typing import Any
 import bpy
 import numpy as np
 
-SKIP_KINDS = {"glass"}
+from . import sky
+
+SKIP_KINDS = {"glass", "sky"}
 
 
 @dataclass(frozen=True)
@@ -46,8 +51,8 @@ class BakeQuality:
 
 QUALITIES: dict[str, BakeQuality] = {
     "draft": BakeQuality("draft", 6, 8, 512, 128),
-    "standard": BakeQuality("standard", 12, 32, 1024),
-    "high": BakeQuality("high", 20, 128, 2048),
+    "standard": BakeQuality("standard", 16, 32, 2048),
+    "high": BakeQuality("high", 28, 128, 4096),
 }
 
 
@@ -121,6 +126,20 @@ def _sun(azimuth_deg: float, elevation_deg: float, strength: float) -> bpy.types
     # +y (up the page), i.e. it sits in the south (azimuth 180). Turning about z is anticlockwise
     # on the page, so azimuth (clockwise from up the page) a needs a turn of 180 - a.
     ob.rotation_euler = (math.radians(90 - elevation_deg), 0.0, math.radians(180 - azimuth_deg))
+    return ob
+
+
+def _fixture(i: int, pos: tuple[float, float, float], watts: float) -> bpy.types.Object:
+    """A recessed downlight: a warm spot pointing straight down with a soft edge."""
+    ld = bpy.data.lights.new(f"plinth_fixture_{i}", "SPOT")
+    ld.energy = watts
+    ld.spot_size = math.radians(110)
+    ld.spot_blend = 0.7
+    ld.shadow_soft_size = 0.04
+    ld.color = (1.0, 0.83, 0.64)
+    ob = bpy.data.objects.new(f"plinth_fixture_{i}", ld)
+    ob.location = pos
+    bpy.context.scene.collection.objects.link(ob)
     return ob
 
 
@@ -288,6 +307,7 @@ def bake(
     sun: tuple[float, float] = (235.0, 40.0),
     progress: Callable[[str, float], None] | None = None,
     threads: int = 0,
+    fixtures: list[tuple[float, float, float]] | None = None,
 ) -> BakeResult:
     """Bake a lightmap for every group. Returns JPEG bytes and scales; leaves the scene as it was."""
     q = QUALITIES[quality]
@@ -315,9 +335,13 @@ def bake(
     bk.use_clear = True
     bk.margin_type = "EXTEND"
 
-    _world(0.9)
+    if not sky.world(sun[0]):
+        _world(0.9)
     lights = [_sun(sun[0], sun[1], 5.0)]
-    lights += [_room_light(i, rl, 3.5) for i, rl in enumerate(room_lights)]
+    fixtures = fixtures or []
+    # With downlights, the room fill is lower and the spots carry the rest.
+    lights += [_room_light(i, rl, 2.4 if fixtures else 3.5) for i, rl in enumerate(room_lights)]
+    lights += [_fixture(i, p, 9.0) for i, p in enumerate(fixtures)]
 
     hidden = [o for o in sc.objects if o.type == "MESH" and o.get("plinth_kind") in SKIP_KINDS]
     for o in hidden:

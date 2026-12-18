@@ -30,11 +30,15 @@ jobs:
         with: { node-version: 22, cache: npm, cache-dependency-path: apps/web/package-lock.json }
       - name: Install the plan tools and the builder
         run: pip install -e packages/planspec -e "packages/builder[blender]"
+      - name: Photographed CC0 assets (pinned by hash in assets/assets.lock.json)
+        uses: actions/cache@v4
+        with: { path: assets/cache, key: "assets-${{ hashFiles('assets/assets.lock.json') }}" }
+      - run: python3 scripts/fetch_assets.py
       - name: Build and price the sample plans
         run: |
           for name in demo-duplex sample-bungalow-ft; do
             out=site-models/$name
-            plinth-build examples/plans/$name.json --out $out --quality standard
+            plinth-build examples/plans/$name.json --out $out --quality standard --texture-size 1024
             plinth-plan estimate examples/plans/$name.json > $out/estimate.json
           done
       - name: Build the viewer

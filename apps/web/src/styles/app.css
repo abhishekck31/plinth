@@ -1513,3 +1513,12 @@ meter {
 .share-embed .share-title h1 {
   font-size: var(--t-lg, 1.1rem);
 }
+
+/* the denoised photo sits exactly over the canvas; moving the view clears it */
+.photo-clean {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
